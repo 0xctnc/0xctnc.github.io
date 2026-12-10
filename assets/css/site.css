@@ -117,9 +117,23 @@ p{margin:0 0 1rem}
 .soon .badge{font:.72rem var(--mono);color:var(--g);border:1px solid rgba(57,255,136,.4);padding:.1rem .5rem;border-radius:4px}
 .soon p{margin:.6rem 0 0;color:var(--muted);font-size:.92rem}
 
+/* ATT&CK coverage */
+#coverage{scroll-margin-top:1.5rem}
+#coverage .grid{align-items:start}
+.cov h3{margin-bottom:.85rem}
+.cov table{width:100%;border-collapse:collapse}
+.cov th{font:.72rem var(--mono);font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 0 .45rem;border-bottom:1px solid var(--line)}
+.cov td{padding:.5rem .75rem .5rem 0;border-bottom:1px solid var(--line);vertical-align:baseline}
+.cov tr:last-child td{border-bottom:0;padding-bottom:0}
+.cov th:last-child,.cov td:last-child{text-align:right;padding-right:0;white-space:nowrap;width:1%;font-family:var(--mono)}
+.cov td:last-child{color:var(--g);font-weight:700}
+.cov a{font-family:var(--mono);font-weight:700}
+.cov .tname{color:var(--fg)}
+
 footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--dim);font:.8rem var(--mono)}
 @media (max-width:640px){
   nav ul{display:none}
   .hero{padding:3rem 0 2.5rem}
   .term-body{padding:1.2rem}
+  .cov .tname{display:block;margin-top:.15rem}
 }

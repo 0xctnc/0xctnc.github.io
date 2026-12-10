@@ -12,7 +12,7 @@ Personal cybersecurity portfolio for 0xctnc. GitHub Pages serves it at https://0
 - `SECURITY.md` — how to report a vulnerability
 - `.gitignore` — ignores secret files, editor files, and local Jekyll output (`_site/`, `.jekyll-cache/`, `.sass-cache/`)
 - `.yamllint.yml` — yamllint rules for CI
-- `.github/workflows/validate.yml` — yamllint and gitleaks on pull requests and on pushes to `main`
+- `.github/workflows/validate.yml` — yamllint, gitleaks, and a public-content check on pull requests and on pushes to `main`
 - `.github/workflows/main-pr-check.yml` — checks that commits pushed to `main` come from a pull request merged into `main`
 - `.github/dependabot.yml` — weekly update pull requests for GitHub Actions
 - `.github/CODEOWNERS` — code owners for the repository
@@ -33,13 +33,13 @@ Open the local URL the server prints. That serves `index.html` and the styleshee
 
 ## Security
 
-`index.html` and `404.html` set this Content-Security-Policy:
+`index.html` and `404.html` set a Content-Security-Policy in a `<meta http-equiv="Content-Security-Policy">` tag:
 
 `default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'`
 
-The pages load no third-party scripts. Styling comes from `assets/css/site.css` on this site, and the CSS uses system fonts.
+That policy allows styles and images from this site only. It allows no scripts, no embedded frames, no form submissions, and no base URL changes. Styling comes from `assets/css/site.css` on this site, and the CSS uses system fonts.
 
-On each pull request, and on each push to `main`, `.github/workflows/validate.yml` runs yamllint and scans git history with gitleaks.
+On each pull request, and on each push to `main`, `.github/workflows/validate.yml` runs yamllint, scans git history with gitleaks, and checks published pages for secrets, email addresses, private addresses, and hosts that are not on the public allowlist.
 
 ## Changes
 

@@ -1,6 +1,6 @@
 :root{
   --bg:#0a0d0b; --bg2:#0f1411; --panel:#121915; --line:#1f2b24;
-  --fg:#d7e2da; --muted:#93a59a; --dim:#5f7166;
+  --fg:#d7e2da; --muted:#93a59a; --dim:#74867b;
   --g:#39ff88; --g2:#2bd673; --gdim:rgba(57,255,136,.12);
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono","DejaVu Sans Mono",monospace;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
@@ -132,7 +132,9 @@ p{margin:0 0 1rem}
 
 footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--dim);font:.8rem var(--mono)}
 @media (max-width:640px){
-  nav ul{display:none}
+  nav .wrap{height:auto;flex-wrap:wrap;align-items:flex-start;row-gap:.55rem;padding-top:.75rem;padding-bottom:.75rem}
+  nav ul{flex:1 1 100%;flex-wrap:wrap;overflow:visible;row-gap:.4rem;column-gap:1rem}
+  section,#coverage{scroll-margin-top:6.5rem}
   .hero{padding:3rem 0 2.5rem}
   .term-body{padding:1.2rem}
   .cov .tname{display:block;margin-top:.15rem}

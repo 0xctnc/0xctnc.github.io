@@ -109,6 +109,15 @@ class ScanDetectionTests(unittest.TestCase):
         self.assertNotIn("undefanged hash", found)
         self.assertFalse(any(item.startswith("unexpected host") for item in found))
 
+    def test_hash_in_allowlisted_url_query_or_fragment_is_reported(self) -> None:
+        digest = "b" * 64
+        query = messages(
+            f"See https://github.com/0xctnc/example/releases/download/ioc?sha256={digest}"
+        )
+        fragment = messages(f"See https://attack.mitre.org/techniques/T1059/#{digest}")
+        self.assertIn("undefanged hash", query)
+        self.assertIn("undefanged hash", fragment)
+
     def test_forbidden_vendor_terms_are_reported(self) -> None:
         found = messages("Do not publish XQL, Cortex, or XSIAM.")
         self.assertIn("forbidden term XQL", found)

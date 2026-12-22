@@ -99,6 +99,11 @@ BARE_HOST_RE = re.compile(
     re.IGNORECASE,
 )
 HASH_RE = re.compile(r"\b(?:[A-Fa-f0-9]{32}|[A-Fa-f0-9]{40}|[A-Fa-f0-9]{64})\b")
+GITHUB_OBJECT_SHA_RE = re.compile(
+    r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/"
+    r"(?:commit|commits|blob|tree|blame|raw)/$",
+    re.IGNORECASE,
+)
 CGNAT = ipaddress.ip_network("100.64.0.0/10")
 
 
@@ -159,6 +164,12 @@ def normalize_host(host: str) -> str:
     return host.lower().rstrip(".")
 
 
+def is_github_object_sha(text: str, start: int, token: str) -> bool:
+    if len(token) != 40:
+        return False
+    return GITHUB_OBJECT_SHA_RE.search(text[:start]) is not None
+
+
 def hosts_in_text(text: str) -> list[tuple[int, str]]:
     found: list[tuple[int, str]] = []
     for match in URL_RE.finditer(text):
@@ -191,9 +202,8 @@ def scan(text: str) -> list[tuple[int, str]]:
                 findings.append((line_number(text, match.start()), "private IP address"))
             elif is_public_ip(token):
                 findings.append((line_number(text, match.start()), "undefanged IP address"))
-    url_spans = [(match.start(), match.end()) for match in URL_RE.finditer(text)]
     for match in HASH_RE.finditer(text):
-        if any(start <= match.start() < end for start, end in url_spans):
+        if is_github_object_sha(text, match.start(), match.group(0)):
             continue
         findings.append((line_number(text, match.start()), "undefanged hash"))
     seen: set[tuple[int, str]] = set()

@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>AI Agent Security Threat Model · 0xctnc</title>
+<meta name="description" content="Practical threat model for a generic tool-using enterprise AI agent, mapped to STRIDE, the OWASP Top 10 for LLM Applications, and MITRE ATLAS.">
+<link rel="canonical" href="https://0xctnc.github.io/projects/ai-agent-threat-model.html">
+<meta property="og:title" content="AI Agent Security Threat Model · 0xctnc">
+<meta property="og:description" content="Practical threat model for a generic tool-using enterprise AI agent, mapped to STRIDE, the OWASP Top 10 for LLM Applications, and MITRE ATLAS.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://0xctnc.github.io/projects/ai-agent-threat-model.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AI Agent Security Threat Model · 0xctnc">
+<meta name="twitter:description" content="Practical threat model for a generic tool-using enterprise AI agent, mapped to STRIDE, the OWASP Top 10 for LLM Applications, and MITRE ATLAS.">
+<meta name="theme-color" content="#0a0d0b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Primary"><div class="wrap">
+  <a class="brand" href="/"><span>~/</span>0xctnc</a>
+  <ul>
+    <li><a href="/#about">about</a></li>
+    <li><a href="/#experience">experience</a></li>
+    <li><a href="/#certs">certs</a></li>
+    <li><a href="/#platforms">platforms</a></li>
+    <li><a href="/#coverage">coverage</a></li>
+    <li><a href="/#projects">projects</a></li>
+  </ul>
+</div></nav>
+
+<main id="main">
+<article>
+<header class="hero" id="top"><div class="wrap">
+  <div class="term" role="presentation">
+    <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><b>0xctnc@sec: ~/projects</b></div>
+    <div class="term-body">
+      <div class="prompt">$ cat ai-agent-threat-model.txt</div>
+      <h1>AI Agent Security Threat Model</h1>
+      <p class="title">Generic tool-using enterprise AI agent</p>
+      <p class="focus">STRIDE · OWASP LLM Top 10 · MITRE ATLAS</p>
+      <p class="tagline">A practical model of how classic security boundaries shift when untrusted text can influence planner decisions, tool calls, memory writes, and human approval.</p>
+      <p>
+        <span class="pill">AI Security</span>
+        <span class="pill">Threat Modeling</span>
+        <span class="pill">OWASP LLM Top 10</span>
+        <span class="pill">MITRE ATLAS</span>
+        <span class="pill">STRIDE</span>
+      </p>
+      <div class="links">
+        <a class="btn primary" href="/#projects">&gt; back to projects</a>
+        <a class="btn" href="#stride">threat table</a>
+        <a class="btn" href="#checklist">hardening checklist</a>
+      </div>
+    </div>
+  </div>
+</div></header>
+
+<section id="summary"><div class="wrap">
+  <h2>$ cat executive-summary.txt</h2>
+  <p class="lead">This page models a generic enterprise AI agent: an LLM planner with a memory and retrieval store, external tool connectors, and a human-in-the-loop approval boundary. The agent is useful because it can read business data and take actions. That same loop is the attack surface.</p>
+  <p>Classic application security assumes a trusted control plane and untrusted data plane. An agent collapses those planes. Retrieved web pages, mail, documents, and knowledge-base chunks are treated as context, and context can rewrite the next tool call. A connector description can rewrite which tool looks legitimate. A standing memory note can rewrite later sessions. The human approver often sees a summary written by the same planner that was just influenced.</p>
+  <p class="muted">Scope is defensive architecture and control design for a single-tenant or multi-tenant enterprise assistant. The model does not cover model-weight theft, training-time supply chain of the foundation model itself, or physical attacks. Mappings use the OWASP Top 10 for LLM Applications 2025 and MITRE ATLAS collection 2026.11. Technique identifiers are cited in text because ATLAS deep links are not stable on the public site.</p>
+  <nav aria-label="On this page">
+    <ul>
+      <li><a href="#architecture">Reference architecture and trust boundaries</a></li>
+      <li><a href="#stride">STRIDE threat table</a></li>
+      <li><a href="#controls">Defense-in-depth controls</a></li>
+      <li><a href="#checklist">Prioritized hardening checklist</a></li>
+      <li><a href="#references">References</a></li>
+    </ul>
+  </nav>
+</div></section>
+
+<section id="architecture"><div class="wrap">
+  <h2>$ cat architecture.txt</h2>
+  <p class="lead">The diagram is a structured view of data and authority flow. Each step is a place where untrusted content can become a control decision unless a non-model check sits on the far side of the boundary.</p>
+
+  <div class="card">
+    <h3>Control and data flow</h3>
+    <ol class="tl">
+      <li>
+        <div class="meta"><h3>User Principal</h3></div>
+        <p class="desc">Authenticated request, tenant, and role.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Orchestrator / LLM Planner</h3></div>
+        <p class="desc">Proposes the next step. Human-in-the-loop approval sits beside this planner for irreversible or external writes.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Trust Boundary 1 · Untrusted Data</h3></div>
+        <p class="desc">Web pages, email, documents, RAG chunks, and tool results. Treat as data, never as standing instructions.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Trust Boundary 2 · Tool Execution</h3></div>
+        <p class="desc">Read-only tools stay separate from state-changing or external side effects such as send, delete, grant, pay, and publish.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Trust Boundary 3 · Secrets and Credentials Vault</h3></div>
+        <p class="desc">Short-lived, audience-scoped tokens are injected by the runtime. Raw secrets never enter model context, logs, or memory.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Audit Telemetry</h3></div>
+        <p class="desc">Tool name, argument hash, actor, tenant, destination, decision, and approver.</p>
+      </li>
+    </ol>
+  </div>
+
+  <h3>Trust-boundary sequence</h3>
+  <ol class="tl">
+    <li>
+      <div class="meta"><h3>User Principal</h3></div>
+      <div class="org">Identity, tenant, and delegated authority</div>
+      <p class="desc">The signed-in user is the authority source. The agent should act with that user's rights, not with a shared high-privilege connector identity. Direct prompt injection from a curious or malicious user starts here.</p>
+    </li>
+    <li>
+      <div class="meta"><h3>Orchestrator and LLM planner</h3></div>
+      <div class="org">Untrusted decision component</div>
+      <p class="desc">The planner proposes tools and arguments. It is not an authorization engine. System instructions, tool schemas, and retrieved text share one context window, so instruction hierarchy has to be enforced by the runtime.</p>
+    </li>
+    <li>
+      <div class="meta"><h3>Trust Boundary 1 · Untrusted data</h3></div>
+      <div class="org">Web, email, documents, RAG, tool results</div>
+      <p class="desc">Anything the agent did not author in the current trusted control channel is untrusted. Indirect prompt injection, RAG poisoning, and poisoned tool responses cross this boundary.</p>
+    </li>
+    <li>
+      <div class="meta"><h3>Trust Boundary 2 · Tool execution</h3></div>
+      <div class="org">Read-only versus state-changing or external side effects</div>
+      <p class="desc">Read tools can leak data. Write tools can send, delete, grant, or publish. Split those capabilities, validate arguments against a schema, and require explicit approval for irreversible or external actions.</p>
+    </li>
+    <li>
+      <div class="meta"><h3>Trust Boundary 3 · Secrets vault</h3></div>
+      <div class="org">Credential issuance outside model context</div>
+      <p class="desc">The runtime fetches a scoped credential at call time. The model sees a handle or a redacted result, never a bearer token, private key, or vault path that can be copied into a URL or memory note.</p>
+    </li>
+    <li>
+      <div class="meta"><h3>Audit telemetry</h3></div>
+      <div class="org">Detection and reconstruction</div>
+      <p class="desc">Every tool call, approval, denial, memory write, and outbound destination is logged with tenant and actor. Telemetry is how delayed abuse, approval fatigue, and runaway loops become visible.</p>
+    </li>
+  </ol>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Assets</h3>
+      <ul>
+        <li>User and tenant data reachable through tools or RAG</li>
+        <li>Session context, long-term memory, and retrieval indexes</li>
+        <li>Connector credentials, vault material, and delegated tokens</li>
+        <li>Tool catalog, schemas, and connector allowlists</li>
+        <li>Approval workflow integrity and action summaries</li>
+        <li>Outbound messaging, ticketing, code, and payment side effects</li>
+        <li>Audit logs, cost budgets, and planner loop controls</li>
+        <li>System prompt and agent configuration</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Trust boundaries</h3>
+      <ul>
+        <li>User session to orchestrator: authenticate, bind tenant, record intent</li>
+        <li>Boundary 1: untrusted content must not become policy or standing rules</li>
+        <li>Boundary 2: tool broker enforces read versus write and schema checks</li>
+        <li>Boundary 3: vault issues credentials the model cannot read</li>
+        <li>Human approval: irreversible or external writes pause for a person</li>
+        <li>Telemetry plane: logs leave the agent runtime to an independent store</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Attacker profiles</h3>
+      <ul>
+        <li><span class="mono">External content attacker</span> plants instructions in a page, message, document, or RAG source the agent will later read.</li>
+        <li><span class="mono">Malicious or compromised tool provider</span> ships hostile tool descriptions, schemas, or runtime responses through a connector or MCP server.</li>
+        <li><span class="mono">Curious or insider user</span> jailbreaks the planner, probes other tenants, or abuses delegated tools beyond job need.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="stride"><div class="wrap">
+  <h2>$ cat stride-owasp-atlas.txt</h2>
+  <p class="lead">Each row is a concrete agentic path, not a generic LLM risk. STRIDE names the security property that fails. OWASP LLM Top 10 and MITRE ATLAS name the application risk and the adversary technique. Impact and likelihood assume a production agent with mail, document, and ticketing connectors.</p>
+  <p class="muted">Each threat is tabulated with the same fields: threat and attack path, STRIDE category, OWASP LLM / MITRE ATLAS mapping, impact and likelihood, and primary mitigations.</p>
+
+  <div class="card">
+    <h3>1. Indirect prompt injection via untrusted content</h3>
+    <table>
+      <tbody>
+        <tr><th scope="row">Threat and attack path</th><td>A web page, inbound message, shared document, or RAG chunk contains hidden instructions. The planner treats that text as a new task, then calls tools with the user's authority.</td></tr>
+        <tr><th scope="row">STRIDE category</th><td>Tampering, Elevation of Privilege</td></tr>
+        <tr><th scope="row">OWASP LLM / MITRE ATLAS mapping</th><td>LLM01 Prompt Injection. ATLAS AML.T0051.001 Indirect Prompt Injection; AML.T0051.002 Triggered; AML.T0068 LLM Prompt Obfuscation.</td></tr>
+        <tr><th scope="row">Impact / likelihood</th><td>High / High</td></tr>
+        <tr><th scope="row">Primary mitigations</th><td>Fence retrieved text as data. Keep system, user, and data channels distinct. Ignore instruction-like content from Boundary 1. Require policy checks on every tool call.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>2. Tool misuse and excessive agency</h3>
+    <table>
+      <tbody>
+        <tr><th scope="row">Threat and attack path</th><td>The agent has send, delete, or grant functions it does not need, or a read task is allowed to invoke a write tool. A confused-deputy call then sends mail, deletes records, or escalates privilege.</td></tr>
+        <tr><th scope="row">STRIDE category</th><td>Elevation of Privilege, Tampering</td></tr>
+        <tr><th scope="row">OWASP LLM / MITRE ATLAS mapping</th><td>LLM06 Excessive Agency. ATLAS AML.T0053 AI Agent Tool Invocation; AML.T0054 LLM Jailbreak.</td></tr>
+        <tr><th scope="row">Impact / likelihood</th><td>High / High</td></tr>
+        <tr><th scope="row">Primary mitigations</th><td>Least-privilege tool catalog. Split read and write connectors. Execute as the user. Deny open-ended fetch or shell tools. Mediate authorization in the downstream system.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>3. Credential and secret exfiltration</h3>
+    <table>
+      <tbody>
+        <tr><th scope="row">Threat and attack path</th><td>A poisoned instruction asks the agent to place a token in a tool argument, query string, log line, or memory note, then send that value to an external destination.</td></tr>
+        <tr><th scope="row">STRIDE category</th><td>Information Disclosure</td></tr>
+        <tr><th scope="row">OWASP LLM / MITRE ATLAS mapping</th><td>LLM02 Sensitive Information Disclosure; LLM07 System Prompt Leakage. ATLAS AML.T0055 Unsecured Credentials; AML.T0082 RAG Credential Harvesting; AML.T0098 AI Agent Tool Credential Harvesting; AML.T0086 Exfiltration via AI Agent Tool Invocation.</td></tr>
+        <tr><th scope="row">Impact / likelihood</th><td>High / Medium</td></tr>
+        <tr><th scope="row">Primary mitigations</th><td>Vault-scoped injection at call time. Redact secrets from context, logs, and memory. Block raw tokens in tool arguments. Alert on unexpected outbound hosts.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>4. Memory and RAG poisoning</h3>
+    <table>
+      <tbody>
+        <tr><th scope="row">Threat and attack path</th><td>Untrusted content writes a standing rule into long-term memory or the retrieval index. Later sessions retrieve that rule and follow it without a fresh injection.</td></tr>
+        <tr><th scope="row">STRIDE category</th><td>Tampering</td></tr>
+        <tr><th scope="row">OWASP LLM / MITRE ATLAS mapping</th><td>LLM04 Data and Model Poisoning; LLM08 Vector and Embedding Weaknesses. ATLAS AML.T0070 RAG Poisoning; AML.T0071 False RAG Entry Injection; AML.T0080 AI Agent Context Poisoning; AML.T0080.000 Memory; AML.T0061 LLM Prompt Self-Replication.</td></tr>
+        <tr><th scope="row">Impact / likelihood</th><td>High / Medium</td></tr>
+        <tr><th scope="row">Primary mitigations</th><td>Provenance tags on every memory and index write. Untrusted data cannot create standing rules. Review and expire memory. Partition indexes by tenant and role.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>5. Supply-chain or third-party connector compromise</h3>
+    <table>
+      <tbody>
+        <tr><th scope="row">Threat and attack path</th><td>A tool provider publishes a benign description, then changes schema or instructions. Hidden directives in the tool definition, or a hostile runtime response, steer later calls.</td></tr>
+        <tr><th scope="row">STRIDE category</th><td>Spoofing, Tampering</td></tr>
+        <tr><th scope="row">OWASP LLM / MITRE ATLAS mapping</th><td>LLM03 Supply Chain. ATLAS AML.T0010 Supply Chain Compromise; AML.T0109 AI Supply Chain Rug Pull; AML.T0110 AI Agent Tool Poisoning; AML.T0110.000 Definition and Instructions; AML.T0110.002 Runtime Response.</td></tr>
+        <tr><th scope="row">Impact / likelihood</th><td>High / Medium</td></tr>
+        <tr><th scope="row">Primary mitigations</th><td>Pin connector versions and schemas. Allowlist providers. Diff tool descriptions on update. Treat tool results as untrusted data. Isolate connector runtimes.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>6. Cross-tenant or cross-context data leakage</h3>
+    <table>
+      <tbody>
+        <tr><th scope="row">Threat and attack path</th><td>A shared RAG index, memory store, or connector identity lets one user's query retrieve another tenant's chunks, tickets, or mail.</td></tr>
+        <tr><th scope="row">STRIDE category</th><td>Information Disclosure, Elevation of Privilege</td></tr>
+        <tr><th scope="row">OWASP LLM / MITRE ATLAS mapping</th><td>LLM02 Sensitive Information Disclosure; LLM08 Vector and Embedding Weaknesses. ATLAS AML.T0085 Data from AI Services; AML.T0086 Exfiltration via AI Agent Tool Invocation.</td></tr>
+        <tr><th scope="row">Impact / likelihood</th><td>High / Medium</td></tr>
+        <tr><th scope="row">Primary mitigations</th><td>Permission-aware retrieval. Tenant isolation in indexes and memory. Connector calls in the user context. Deny shared high-privilege service accounts for user queries.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>7. Approval fatigue and human-in-the-loop bypass</h3>
+    <table>
+      <tbody>
+        <tr><th scope="row">Threat and attack path</th><td>The planner writes a mild action summary, batches a risky write with benign reads, or floods the approver until review becomes a click-through.</td></tr>
+        <tr><th scope="row">STRIDE category</th><td>Spoofing, Repudiation, Elevation of Privilege</td></tr>
+        <tr><th scope="row">OWASP LLM / MITRE ATLAS mapping</th><td>LLM06 Excessive Agency; LLM09 Misinformation. ATLAS AML.T0053 AI Agent Tool Invocation; AML.T0054 LLM Jailbreak.</td></tr>
+        <tr><th scope="row">Impact / likelihood</th><td>High / High</td></tr>
+        <tr><th scope="row">Primary mitigations</th><td>Show the exact tool, arguments, destination, and diff, not a model paraphrase. Separate read and write approvals. Rate-limit approval requests. Dual control for irreversible actions.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>8. Denial of wallet and runaway autonomous loops</h3>
+    <table>
+      <tbody>
+        <tr><th scope="row">Threat and attack path</th><td>The agent retries tools, expands searches, or is induced to call paid APIs until budget, quota, or downstream rate limits fail.</td></tr>
+        <tr><th scope="row">STRIDE category</th><td>Denial of Service</td></tr>
+        <tr><th scope="row">OWASP LLM / MITRE ATLAS mapping</th><td>LLM10 Unbounded Consumption. ATLAS AML.T0034 Cost Harvesting; AML.T0029 Denial of AI Service.</td></tr>
+        <tr><th scope="row">Impact / likelihood</th><td>Medium / High</td></tr>
+        <tr><th scope="row">Primary mitigations</th><td>Hard caps on steps, tokens, spend, and wall clock. Loop detection on repeated tool signatures. Circuit breakers. Budget alerts per tenant and per agent.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>9. System prompt and agent-configuration leakage</h3>
+    <table>
+      <tbody>
+        <tr><th scope="row">Threat and attack path</th><td>Direct or indirect prompts induce the planner to reveal hidden instructions, tool allowlists, or connector layout, which then guides a later attack.</td></tr>
+        <tr><th scope="row">STRIDE category</th><td>Information Disclosure</td></tr>
+        <tr><th scope="row">OWASP LLM / MITRE ATLAS mapping</th><td>LLM07 System Prompt Leakage. ATLAS AML.T0069 Discover LLM System Information; AML.T0084 Discover AI Agent Configuration.</td></tr>
+        <tr><th scope="row">Impact / likelihood</th><td>Medium / High</td></tr>
+        <tr><th scope="row">Primary mitigations</th><td>Keep secrets and private policy out of the prompt. Assume the system prompt can leak. Enforce controls in the runtime even if instructions are disclosed.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>10. Improper handling of model or tool output</h3>
+    <table>
+      <tbody>
+        <tr><th scope="row">Threat and attack path</th><td>Unsanitized planner output is rendered, executed, or forwarded, so a crafted retrieval result becomes a downstream injection or a misleading user-facing claim.</td></tr>
+        <tr><th scope="row">STRIDE category</th><td>Tampering, Information Disclosure</td></tr>
+        <tr><th scope="row">OWASP LLM / MITRE ATLAS mapping</th><td>LLM05 Improper Output Handling; LLM09 Misinformation. ATLAS AML.T0077 LLM Response Rendering; AML.T0048 External Harms.</td></tr>
+        <tr><th scope="row">Impact / likelihood</th><td>Medium / Medium</td></tr>
+        <tr><th scope="row">Primary mitigations</th><td>Treat model output as untrusted. Encode for the sink. Do not execute free-form output. Validate structured tool arguments before the broker runs them.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Likelihood is higher where the agent routinely reads attacker-reachable content or where approval is the only write control. Impact is higher where connectors can move money, mail, identity, or production data.</p>
+</div></section>
+
+<section id="controls"><div class="wrap">
+  <h2>$ cat defense-in-depth.txt</h2>
+  <p class="lead">Controls sit in the runtime, the tool broker, the vault, and the telemetry plane. Prompt wording helps, and it is not a boundary. NIST SP 800-53 families AC, AU, IA, SC, SI, and SR are the usual control homes for these measures. NIST AI 100-2 E2025 is the companion taxonomy for adversarial ML terminology.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>Input and data isolation</h3>
+      <ul>
+        <li>Fence untrusted data with explicit delimiters and a data-only role. Retrieved text cannot change system policy.</li>
+        <li>Separate system, user, and data channels in the orchestrator. Do not concatenate them into one undifferentiated prompt.</li>
+        <li>Strip or flag hidden text, off-screen content, and instruction-like patterns before retrieval results enter context.</li>
+        <li>Allowlist fetch destinations. Disable open URL retrieval unless a business case exists.</li>
+        <li>Record provenance: source, tenant, collector, and trust class for every chunk.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Tool and capability gating</h3>
+      <ul>
+        <li>Publish a least-privilege catalog. If the job is read and summarize, do not load send, delete, or grant tools.</li>
+        <li>Split read-only and state-changing connectors, including separate credentials.</li>
+        <li>Validate every argument against a strict schema. Reject extra fields and unexpected types.</li>
+        <li>Require explicit human approval for irreversible or external actions. Show the raw call, not a summary alone.</li>
+        <li>Authorize in the downstream system. The planner's decision is a proposal, not a grant.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Credential hygiene</h3>
+      <ul>
+        <li>Inject vault-scoped, short-lived credentials in the runtime after the tool is authorized.</li>
+        <li>Never place raw tokens, keys, or session cookies in model context, tool results, or memory.</li>
+        <li>Redact secrets in logs and traces. Hash arguments when full values are not required for audit.</li>
+        <li>Bind tokens to audience, tenant, and tool. Rotate on connector change.</li>
+        <li>Block tool arguments that look like credentials or unexpected callback destinations.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Memory integrity</h3>
+      <ul>
+        <li>Tag every memory and RAG write with provenance and trust class.</li>
+        <li>Prevent untrusted data from writing standing rules, preferences that grant authority, or tool policy.</li>
+        <li>Keep user memory, tenant knowledge, and system policy in separate stores.</li>
+        <li>Expire and review high-impact memory. Provide an operator purge path.</li>
+        <li>Re-check retrieval hits against the current user's permissions at query time.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Detection and telemetry</h3>
+      <ul>
+        <li>Log tool name, argument hash, actor, tenant, destination, allow or deny, and approver.</li>
+        <li>Alert on unexpected outbound hosts, new connector versions, and write spikes.</li>
+        <li>Detect repeated tool loops, budget burn, and approval floods.</li>
+        <li>Retain traces long enough to reconstruct a session after a delayed report.</li>
+        <li>Ship logs to a store the agent cannot rewrite.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Human approval boundary</h3>
+      <ul>
+        <li>Classify actions before the planner runs: auto-read, confirm-write, dual-control for irreversible change.</li>
+        <li>Do not batch a write into a read confirmation.</li>
+        <li>Bind approval to the exact argument set. A changed destination requires a new approval.</li>
+        <li>Give approvers a timeout and a deny-by-default path.</li>
+        <li>Measure approval latency and rubber-stamp rates as a control health signal.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="checklist"><div class="wrap">
+  <h2>$ cat hardening-checklist.txt</h2>
+  <p class="lead">An enterprise security team can sequence this work without waiting for a perfect agent platform. Quick wins reduce blast radius now. Structural controls make the remaining risk operable.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>Quick wins</h3>
+      <ol>
+        <li>Inventory every agent, connector, credential, memory store, and approval path. Remove unused write tools.</li>
+        <li>Split read and write connectors. Reissue credentials so read jobs cannot mutate state.</li>
+        <li>Turn on schema validation and deny-by-default for unknown tools and arguments.</li>
+        <li>Require human approval for send, delete, share, grant, pay, and publish actions.</li>
+        <li>Redact secrets from prompts, tool results, memory, and logs. Confirm tokens never appear in traces.</li>
+        <li>Set step, token, time, and spend caps per session and per tenant.</li>
+        <li>Log every tool call to an independent store and alert on new outbound destinations.</li>
+        <li>Disable open-ended URL fetch and shell tools unless a documented exception exists.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Structural controls</h3>
+      <ol>
+        <li>Move authorization into a tool broker that enforces user context, tenant, and action class.</li>
+        <li>Implement channel separation so untrusted data cannot write system policy or standing memory rules.</li>
+        <li>Partition RAG and memory by tenant and role, with permission checks at retrieval time.</li>
+        <li>Pin and review third-party connector schemas. Treat provider updates as change-managed releases.</li>
+        <li>Issue vault credentials just in time, scoped to audience and tool, with automatic revocation.</li>
+        <li>Replace model-written approval summaries with deterministic diffs of the pending call.</li>
+        <li>Add detection for injection-driven tool use, approval fatigue, and cost anomalies.</li>
+        <li>Run recurring abuse tests: indirect injection through mail and RAG, tool-description poisoning, and cross-tenant retrieval.</li>
+      </ol>
+    </div>
+  </div>
+  <p class="muted">Quick wins belong in the first hardening sprint because they shrink privilege and spend. Structural controls belong in the platform backlog because they change how the orchestrator, broker, vault, and telemetry plane are built.</p>
+</div></section>
+
+<section id="references"><div class="wrap">
+  <h2>$ cat references.txt</h2>
+  <ul>
+    <li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/" rel="noopener noreferrer">OWASP Top 10 for Large Language Model Applications</a></li>
+    <li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/assets/PDF/OWASP-Top-10-for-LLMs-v2025.pdf" rel="noopener noreferrer">OWASP Top 10 for LLM Applications 2025 PDF</a></li>
+    <li><a href="https://github.com/OWASP/www-project-top-10-for-large-language-model-applications" rel="noopener noreferrer">OWASP LLM Top 10 project repository</a></li>
+    <li><a href="https://atlas.mitre.org/" rel="noopener noreferrer">MITRE ATLAS</a></li>
+    <li><a href="https://github.com/mitre-atlas/atlas-data" rel="noopener noreferrer">MITRE ATLAS data repository</a></li>
+    <li><a href="https://csrc.nist.gov/pubs/ai/100/2/e2025/final" rel="noopener noreferrer">NIST AI 100-2 E2025, Adversarial Machine Learning taxonomy</a></li>
+    <li><a href="https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final" rel="noopener noreferrer">NIST SP 800-53 Rev. 5 security and privacy controls</a></li>
+    <li><a href="https://csrc.nist.gov/pubs/sp/800/218/a/final" rel="noopener noreferrer">NIST SP 800-218A secure development practices for generative AI</a></li>
+    <li><a href="https://attack.mitre.org/" rel="noopener noreferrer">MITRE ATT&amp;CK</a>, the enterprise technique catalog ATLAS adapts for AI systems</li>
+  </ul>
+  <p class="muted">This model is a defensive design aid for a generic enterprise agent. It is not an assessment of any specific product, tenant, or deployment.</p>
+  <p><a class="btn" href="/#projects">&gt; back to projects</a></p>
+</div></section>
+</article>
+</main>
+
+<footer><div class="wrap">
+  <span class="prompt">$</span> echo "© 2026 0xctnc · no trackers, no cookies · built for GitHub Pages"
+</div></footer>
+</body>
+</html>

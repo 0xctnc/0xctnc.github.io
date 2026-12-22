@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>IR Playbook · 0xctnc</title>
+<meta name="description" content="0xctnc: enterprise incident response playbook and 90-minute tabletop kit mapped to NIST SP 800-61 Rev. 3 and CSF 2.0.">
+<link rel="canonical" href="https://0xctnc.github.io/projects/ir-playbook.html">
+<meta property="og:title" content="IR Playbook · 0xctnc">
+<meta property="og:description" content="0xctnc: enterprise incident response playbook and 90-minute tabletop kit mapped to NIST SP 800-61 Rev. 3 and CSF 2.0.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://0xctnc.github.io/projects/ir-playbook.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="IR Playbook · 0xctnc">
+<meta name="twitter:description" content="0xctnc: enterprise incident response playbook and 90-minute tabletop kit mapped to NIST SP 800-61 Rev. 3 and CSF 2.0.">
+<meta name="theme-color" content="#0a0d0b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Primary"><div class="wrap">
+  <a class="brand" href="/"><span>~/</span>0xctnc</a>
+  <ul>
+    <li><a href="/#about">about</a></li>
+    <li><a href="/#experience">experience</a></li>
+    <li><a href="/#certs">certs</a></li>
+    <li><a href="/#platforms">platforms</a></li>
+    <li><a href="/#coverage">coverage</a></li>
+    <li><a href="/#projects">projects</a></li>
+  </ul>
+</div></nav>
+
+<main id="main">
+<header class="hero" id="top"><div class="wrap">
+  <div class="term" role="presentation">
+    <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><b>0xctnc@sec: ~/projects</b></div>
+    <div class="term-body">
+      <div class="prompt">$ cat ir-playbook.txt</div>
+      <h1>IR Playbook<span class="cursor" aria-hidden="true"></span></h1>
+      <p class="title">Incident Response Playbook and Tabletop Exercise Kit</p>
+      <p class="focus">NIST SP 800-61 Rev. 3 · CSF 2.0 · cloud identity and ransomware staging</p>
+      <p class="tagline">A generic enterprise program artifact: governance, severity, a cloud-identity ransomware scenario, stakeholder communications, and a 90-minute tabletop. It demonstrates program leadership. It is not a runbook for any named organization.</p>
+      <p>
+        <span class="pill">NIST SP 800-61 r3</span>
+        <span class="pill">Incident Response</span>
+        <span class="pill">Tabletop Exercise</span>
+        <span class="pill">Cloud Identity &amp; Ransomware</span>
+      </p>
+      <div class="links">
+        <a class="btn primary" href="/#projects">&gt; back to projects</a>
+        <a class="btn" href="#tabletop">tabletop kit</a>
+      </div>
+    </div>
+  </div>
+</div></header>
+
+<section id="summary"><div class="wrap">
+  <h2>$ cat executive-summary.txt</h2>
+  <p class="lead">This playbook shows how an enterprise incident response program can operate under <a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" rel="noopener noreferrer">NIST SP 800-61 Rev. 3</a> (April 2025). That revision treats incident response as a <a href="https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final" rel="noopener noreferrer">CSF 2.0</a> Community Profile. Preparation lives in Govern, Identify, and Protect. Active handling lives in Detect, Respond, and Recover. Lessons learned feed the Identify Improvement Category and flow back into every Function.</p>
+  <p class="muted">The April 2025 model replaces the older four-phase loop of Preparation, Detection and Analysis, Containment Eradication and Recovery, and Post-Incident Activity. Incidents now arrive often, span identity and cloud control planes, and take weeks to recover from. Lessons learned should move as soon as they are known, rather than waiting for a closing meeting after recovery ends.</p>
+  <div class="grid">
+    <article class="card">
+      <h3>Govern</h3>
+      <p class="muted">Strategy, policy, roles, risk appetite, and executive accountability for incident response sit here before any alert fires.</p>
+    </article>
+    <article class="card">
+      <h3>Identify</h3>
+      <p class="muted">Asset, identity, and supplier context, plus Improvement work that turns exercises and incidents into prioritized change.</p>
+    </article>
+    <article class="card">
+      <h3>Protect</h3>
+      <p class="muted">Safeguards that shrink blast radius: phishing-resistant authentication, least privilege, immutable backups, and logging coverage.</p>
+    </article>
+    <article class="card">
+      <h3>Detect</h3>
+      <p class="muted">Find and analyze adverse events. Identity telemetry, token abuse, and backup-control changes are in scope from the first alert.</p>
+    </article>
+    <article class="card">
+      <h3>Respond</h3>
+      <p class="muted">Triage, severity, containment, eradication, forensics, and coordinated communications with internal and external stakeholders.</p>
+    </article>
+    <article class="card">
+      <h3>Recover</h3>
+      <p class="muted">Restore from verified clean assets, validate integrity, return services in business order, and declare recovery complete against criteria.</p>
+    </article>
+  </div>
+  <p class="muted">Scope of this page: program governance, a six-role RACI, a four-level severity matrix, one fully generic scenario (cloud identity compromise leading to ransomware staging), reusable status language, and a facilitated 90-minute tabletop. Technical steps stay vendor-neutral. ATT&amp;CK references point to public technique pages.</p>
+  <p class="muted">Primary references: <a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" rel="noopener noreferrer">SP 800-61 Rev. 3</a>, <a href="https://csrc.nist.gov/projects/incident-response" rel="noopener noreferrer">NIST Incident Response project</a>, and <a href="https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final" rel="noopener noreferrer">CSF 2.0</a>.</p>
+</div></section>
+
+<section id="governance"><div class="wrap">
+  <h2>$ cat raci-matrix.txt</h2>
+  <p class="lead">NIST SP 800-61 Rev. 3 expects incident response to involve more than a single handler team. Designate an incident lead for each declared incident. Keep legal, privacy, executive, and communications roles on the bridge when severity warrants it.</p>
+  <p class="muted">RACI key: <span class="mono">R</span> Responsible (does the work), <span class="mono">A</span> Accountable (one owner of the outcome), <span class="mono">C</span> Consulted, <span class="mono">I</span> Informed. One Accountable owner per activity across both tables. Column labels: <span class="mono">IC</span> Incident Commander, <span class="mono">SecOps</span> Security Operations Lead, <span class="mono">Cloud</span> Cloud / Identity Engineer, <span class="mono">Legal</span> Legal / Privacy, <span class="mono">Exec</span> Executive Sponsor, <span class="mono">Comms</span> Comms Lead.</p>
+  <div class="card cov">
+    <h3 id="raci-response-heading">Response roles across the incident life of a case</h3>
+    <table aria-labelledby="raci-response-heading">
+      <thead>
+        <tr>
+          <th scope="col">Activity</th>
+          <th scope="col">IC</th>
+          <th scope="col">SecOps</th>
+          <th scope="col">Cloud</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Triage and severity</th>
+          <td>A</td>
+          <td>R</td>
+          <td>C</td>
+        </tr>
+        <tr>
+          <th scope="row">Containment</th>
+          <td>A</td>
+          <td>C</td>
+          <td>R</td>
+        </tr>
+        <tr>
+          <th scope="row">Forensics and evidence</th>
+          <td>A</td>
+          <td>R</td>
+          <td>R</td>
+        </tr>
+        <tr>
+          <th scope="row">Legal and regulatory notice</th>
+          <td>C</td>
+          <td>C</td>
+          <td>C</td>
+        </tr>
+        <tr>
+          <th scope="row">Recovery and restoration</th>
+          <td>A</td>
+          <td>C</td>
+          <td>R</td>
+        </tr>
+        <tr>
+          <th scope="row">Post-incident review</th>
+          <td>R</td>
+          <td>C</td>
+          <td>C</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card cov">
+    <h3 id="raci-governance-heading">Governance roles across the incident life of a case</h3>
+    <table aria-labelledby="raci-governance-heading">
+      <thead>
+        <tr>
+          <th scope="col">Activity</th>
+          <th scope="col">Legal</th>
+          <th scope="col">Exec</th>
+          <th scope="col">Comms</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Triage and severity</th>
+          <td>I</td>
+          <td>I</td>
+          <td>I</td>
+        </tr>
+        <tr>
+          <th scope="row">Containment</th>
+          <td>C</td>
+          <td>I</td>
+          <td>I</td>
+        </tr>
+        <tr>
+          <th scope="row">Forensics and evidence</th>
+          <td>C</td>
+          <td>I</td>
+          <td>I</td>
+        </tr>
+        <tr>
+          <th scope="row">Legal and regulatory notice</th>
+          <td>A / R</td>
+          <td>C</td>
+          <td>C</td>
+        </tr>
+        <tr>
+          <th scope="row">Recovery and restoration</th>
+          <td>C</td>
+          <td>C</td>
+          <td>I</td>
+        </tr>
+        <tr>
+          <th scope="row">Post-incident review</th>
+          <td>C</td>
+          <td>A</td>
+          <td>C</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid">
+    <article class="card">
+      <h3>Incident Commander</h3>
+      <p class="muted">Owns severity, bridge cadence, decision log, and the call to start recovery. Does not perform every technical task.</p>
+    </article>
+    <article class="card">
+      <h3>Security Operations Lead</h3>
+      <p class="muted">Validates alerts, scopes affected identities and hosts, preserves logs, and tracks detection gaps during the case.</p>
+    </article>
+    <article class="card">
+      <h3>Cloud / Identity Engineer</h3>
+      <p class="muted">Revokes sessions and tokens, isolates workloads, protects backup control planes, and executes rebuild and restore steps.</p>
+    </article>
+    <article class="card">
+      <h3>Legal / Privacy</h3>
+      <p class="muted">Determines privilege, hold requirements, regulator and customer notice duties, and whether any delay in containment is lawful.</p>
+    </article>
+    <article class="card">
+      <h3>Executive Sponsor</h3>
+      <p class="muted">Accepts residual business risk, authorizes downtime and spend, and owns the post-incident improvement mandate.</p>
+    </article>
+    <article class="card">
+      <h3>Comms Lead</h3>
+      <p class="muted">Keeps internal updates factual, coordinates approved external statements, and stops rumor from outrunning verified facts.</p>
+    </article>
+  </div>
+</div></section>
+
+<section id="severity"><div class="wrap">
+  <h2>$ cat severity-matrix.txt</h2>
+  <p class="lead">Categorize and prioritize from risk, not from arrival order. Escalate resources when the current team cannot meet the SLA. Elevate to executives when business impact, legal duty, or recovery authority exceeds the Incident Commander.</p>
+  <div class="card cov">
+    <h3 id="sev-heading">SEV-1 through SEV-4</h3>
+    <table aria-labelledby="sev-heading">
+      <thead>
+        <tr>
+          <th scope="col">Level</th>
+          <th scope="col">Triggers, triage SLA, and escalation</th>
+          <th scope="col">Bridge</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">SEV-1</th>
+          <td>Triggers: confirmed privileged cloud-identity compromise with backup tampering, ransomware staging, production encryption, or likely regulated-data theft. Triage SLA: 15 minutes to Incident Commander acknowledgement and a containment decision inside 30 minutes. Escalation: notify Executive Sponsor and Legal / Privacy immediately, then status every 30 minutes until containment holds. Bridge includes all six roles plus service owners for affected platforms.</td>
+          <td>Full</td>
+        </tr>
+        <tr>
+          <th scope="row">SEV-2</th>
+          <td>Triggers: confirmed takeover of a privileged or high-value identity, malicious OAuth grant with sensitive scopes, or lateral movement without confirmed encryption. Triage SLA: 30 minutes to complete triage and confirm severity. Escalation: notify Legal / Privacy within 1 hour; brief the Executive Sponsor within 2 hours, then every 2 hours. Working bridge is Incident Commander, SecOps Lead, and Cloud / Identity Engineer, with Legal on call.</td>
+          <td>Working</td>
+        </tr>
+        <tr>
+          <th scope="row">SEV-3</th>
+          <td>Triggers: suspicious sign-in, risky OAuth consent, or anomalous admin activity still under validation, with no confirmed persistence or data impact. Triage SLA: 2 hours to validate or close as a false positive. Escalation: inform Legal if personal data may be involved; inform executives only if the case rises. Duty analyst plus identity engineer work the ticket.</td>
+          <td>None</td>
+        </tr>
+        <tr>
+          <th scope="row">SEV-4</th>
+          <td>Triggers: failed attack, policy violation, or noisy control finding with no evidence of unauthorized access. Triage SLA: next business day for documented disposition. Escalation: no executive or legal cadence unless facts change. Raise severity if new evidence appears.</td>
+          <td>Queue</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Re-score severity whenever scope, data sensitivity, or backup integrity changes. A SEV-3 OAuth alert becomes SEV-1 if snapshot deletion or encryption appears.</p>
+</div></section>
+
+<section id="playbook"><div class="wrap">
+  <h2>$ cat scenario-playbook.txt</h2>
+  <p class="lead">Scenario: Cloud Identity Compromise Leading to Ransomware Staging. A generic enterprise identity plane is abused through a risky third-party application grant and a privileged cloud role. The actor then stages access to storage and backup controls. Names, tenants, and tooling stay generic on purpose.</p>
+  <p class="muted">Relevant public techniques include <a href="https://attack.mitre.org/techniques/T1078/004/" rel="noopener noreferrer">T1078.004 Valid Accounts: Cloud Accounts</a>, <a href="https://attack.mitre.org/techniques/T1528/" rel="noopener noreferrer">T1528 Steal Application Access Token</a>, <a href="https://attack.mitre.org/techniques/T1550/001/" rel="noopener noreferrer">T1550.001 Application Access Token</a>, <a href="https://attack.mitre.org/techniques/T1098/001/" rel="noopener noreferrer">T1098.001 Additional Cloud Credentials</a>, <a href="https://attack.mitre.org/techniques/T1530/" rel="noopener noreferrer">T1530 Data from Cloud Storage</a>, <a href="https://attack.mitre.org/techniques/T1490/" rel="noopener noreferrer">T1490 Inhibit System Recovery</a>, and <a href="https://attack.mitre.org/techniques/T1486/" rel="noopener noreferrer">T1486 Data Encrypted for Impact</a>.</p>
+
+  <article class="card">
+    <h3>Detect and Analyze</h3>
+    <p class="muted">CSF Detect, with analysis that can support Respond. Goal: confirm unauthorized identity use, measure magnitude, and preserve evidence before anyone remediates.</p>
+    <p><strong>Identity telemetry</strong></p>
+    <ul>
+      <li>Validate the originating alert: user, application, privilege, device, and authentication method.</li>
+      <li>Review sign-in history for impossible travel, unfamiliar networks, legacy protocols, and failed MFA followed by success.</li>
+      <li>List role activations, consent grants, and directory changes in the same window, including after-hours admin work.</li>
+      <li>Identify every session, refresh token, and application credential tied to the suspected identities.</li>
+    </ul>
+    <p><strong>Token and OAuth abuse</strong></p>
+    <ul>
+      <li>Inventory new or newly consented applications, especially those with mailbox, file, or directory scopes.</li>
+      <li>Check whether a stolen application token is calling APIs without interactive sign-in.</li>
+      <li>Look for added client secrets, certificates, or federated credentials on service principals.</li>
+      <li>Compare application activity to the owner’s change record. Absence of a ticket is a finding, not proof of malice.</li>
+    </ul>
+    <p><strong>Lateral movement</strong></p>
+    <ul>
+      <li>Trace cloud API calls from the suspect identity into compute, storage, key management, and identity administration.</li>
+      <li>Hunt for new access keys, role assignments, mailbox forwarding, and remote administration sessions.</li>
+      <li>Expand scope to peer accounts that share devices, secrets, or help-desk reset paths.</li>
+    </ul>
+    <p><strong>Backup tampering</strong></p>
+    <ul>
+      <li>Review backup-console logins, policy edits, retention reductions, vault lock changes, and snapshot deletions.</li>
+      <li>Confirm whether immutable or offline copies still exist and who can alter them.</li>
+      <li>Treat backup-control changes as a severity increase even before encryption is observed.</li>
+    </ul>
+    <p><strong>Decision checkpoint:</strong> Incident Commander records confirmed facts, unknowns, current severity, and whether Legal / Privacy must join before containment.</p>
+  </article>
+
+  <article class="card">
+    <h3>Contain</h3>
+    <p class="muted">CSF Respond, mitigation outcomes. Stop expansion first. Preserve volatile and immutable evidence before rebuilds erase it.</p>
+    <ol>
+      <li>Revoke interactive sessions, refresh tokens, and application tokens for confirmed compromised identities.</li>
+      <li>Disable or tightly restrict the abused accounts and service principals. Remove unauthorized credentials and consent grants.</li>
+      <li>Isolate affected hosts and workloads from production networks while keeping forensic access paths open.</li>
+      <li>Freeze backup deletion and retention changes. Place legal hold on relevant logs, snapshots, and mail stores.</li>
+      <li>Capture volatile evidence first: memory where feasible, active session lists, token metadata, and cloud audit exports.</li>
+      <li>Preserve immutable snapshots and log copies in a clean account or vault the actor cannot reach.</li>
+      <li>Block known-bad application identifiers and consent paths at the identity provider.</li>
+      <li>Only after preservation, reset credentials that are required to keep containment stable.</li>
+    </ol>
+    <p class="muted">Do not wipe, reimage, or mass-restore during containment unless Legal / Privacy and the Incident Commander accept the evidence loss. Record every containment action with time, actor, and system.</p>
+  </article>
+
+  <article class="card">
+    <h3>Eradicate and Recover</h3>
+    <p class="muted">CSF Respond eradication plus CSF Recover. Start recovery only when criteria in the plan are met, including backup integrity.</p>
+    <p><strong>Eradicate</strong></p>
+    <ul>
+      <li>Rotate passwords, keys, certificates, and application secrets for every identity in scope, including break-glass paths.</li>
+      <li>Remove attacker persistence: extra credentials, forwarding rules, scheduled tasks, and unauthorized privileged roles.</li>
+      <li>Rebuild affected hosts from a known-good golden image. Do not trust a previously compromised disk.</li>
+      <li>Close the entry path that made the identity compromise possible, such as weak consent policy or standing admin rights.</li>
+    </ul>
+    <p><strong>Recover with validation gates</strong></p>
+    <ol>
+      <li>Gate 1: backups and golden images show no indicators of compromise and match retained hashes or catalog records.</li>
+      <li>Gate 2: identity plane is clean. Privileged roles, application grants, and federation settings match the approved baseline.</li>
+      <li>Gate 3: restore a non-production slice, then a limited production cohort, watching for re-use of revoked tokens.</li>
+      <li>Gate 4: service owners confirm business function, logging, and alerting on restored systems.</li>
+      <li>Gate 5: Incident Commander and Executive Sponsor declare recovery complete against written criteria. Finish the case record.</li>
+    </ol>
+    <p class="muted">Restore in business-priority order. Keep heightened Detect coverage through the first full business cycle after restoration.</p>
+  </article>
+
+  <article class="card">
+    <h3>Post-Incident Improvement</h3>
+    <p class="muted">CSF Identify Improvement. Feed lessons into Govern, Identify, Protect, Detect, Respond, and Recover without waiting for a ceremonial close if a control gap is already clear.</p>
+    <ul>
+      <li>Hold a blameless review. Separate timeline facts from analysis. Invite operators who worked the bridge.</li>
+      <li>Publish a detection-gap backlog: missing identity logs, silent OAuth consent, unalerted backup-policy edits, and slow token revocation.</li>
+      <li>Harden controls: phishing-resistant MFA for admins, consent allow-lists, just-in-time privilege, immutable backups, and tested restore drills.</li>
+      <li>Update this playbook, the severity matrix, and the tabletop injects from what actually slowed the response.</li>
+      <li>Track actions to owners and dates. The Executive Sponsor remains Accountable until the backlog is accepted or closed.</li>
+    </ul>
+  </article>
+</div></section>
+
+<section id="comms"><div class="wrap">
+  <h2>$ cat comms-templates.txt</h2>
+  <p class="lead">Keep coordination, notification, public comment, and threat sharing on separate tracks. Internal updates stay factual. Legal / Privacy owns external notice decisions.</p>
+
+  <article class="card">
+    <h3>Internal status update template</h3>
+    <p class="mono">BLUF: [one sentence: current severity, what is contained, what is still at risk]</p>
+    <p class="mono">Verified facts: [only items confirmed by logs, owners, or forensics]</p>
+    <p class="mono">Unknowns: [open questions that change severity, notice, or recovery]</p>
+    <p class="mono">Containment status: [sessions revoked / hosts isolated / backups frozen / residual access]</p>
+    <p class="mono">Business impact: [services degraded, users affected, data classes possibly involved]</p>
+    <p class="mono">Decisions needed: [owner and deadline]</p>
+    <p class="mono">Next update: [clock time or bridge interval]</p>
+    <p class="muted">Send on the agreed bridge channel. Do not speculate about actor identity, ransom payment, or regulatory outcomes in this update.</p>
+  </article>
+
+  <article class="card cov">
+    <h3 id="escalation-heading">Executive and legal escalation triggers</h3>
+    <table aria-labelledby="escalation-heading">
+      <thead>
+        <tr>
+          <th scope="col">Trigger</th>
+          <th scope="col">Who is notified, and why it cannot wait</th>
+          <th scope="col">When</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">SEV-1 declared or severity raised to SEV-1</th>
+          <td>Notify Executive Sponsor, Legal / Privacy, and Comms Lead. Business authority and notice clocks may already be running.</td>
+          <td>Now</td>
+        </tr>
+        <tr>
+          <th scope="row">Privileged identity compromise confirmed</th>
+          <td>Notify Legal / Privacy and Executive Sponsor. Scope can jump from one account to the control plane.</td>
+          <td>Now</td>
+        </tr>
+        <tr>
+          <th scope="row">Backup deletion, retention cut, or vault-lock change</th>
+          <td>Notify Incident Commander, Executive Sponsor, and Legal / Privacy. Recovery options shrink quickly, and evidence holds may be required.</td>
+          <td>Now</td>
+        </tr>
+        <tr>
+          <th scope="row">Suspected personal, customer, or regulated data access</th>
+          <td>Notify Legal / Privacy. Notice duties depend on facts Legal must assess.</td>
+          <td>Now</td>
+        </tr>
+        <tr>
+          <th scope="row">Extortion demand or public leak claim</th>
+          <td>Notify Executive Sponsor, Legal / Privacy, and Comms Lead. Payment, publicity, and law-enforcement contact need a single decision path.</td>
+          <td>Now</td>
+        </tr>
+        <tr>
+          <th scope="row">Recovery requires material downtime or rebuild of a critical service</th>
+          <td>Notify Executive Sponsor and the service owner. Only the business owner can accept that operational risk.</td>
+          <td>Now</td>
+        </tr>
+        <tr>
+          <th scope="row">Media inquiry or employee-wide rumor</th>
+          <td>Notify Comms Lead and Legal / Privacy. Unapproved statements create a second incident.</td>
+          <td>Now</td>
+        </tr>
+      </tbody>
+    </table>
+  </article>
+</div></section>
+
+<section id="tabletop"><div class="wrap">
+  <h2>$ cat tabletop-kit.txt</h2>
+  <p class="lead">A 90-minute discussion exercise for the six program roles. Players work the generic cloud-identity ransomware scenario. The facilitator injects facts on a clock and records decisions. This kit tests the playbook. It does not simulate live exploitation.</p>
+
+  <div class="grid">
+    <article class="card">
+      <h3>Objectives</h3>
+      <ul>
+        <li>Practice severity calls using the matrix on this page.</li>
+        <li>Show that containment waits for evidence preservation.</li>
+        <li>Exercise legal and executive escalation without real data.</li>
+        <li>Reach a recovery decision that cites backup integrity gates.</li>
+        <li>Leave with an after-action list the sponsor will own.</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>Participant roles</h3>
+      <ul>
+        <li>Facilitator and scribe (not players).</li>
+        <li>Incident Commander.</li>
+        <li>Security Operations Lead.</li>
+        <li>Cloud / Identity Engineer.</li>
+        <li>Legal / Privacy.</li>
+        <li>Executive Sponsor.</li>
+        <li>Comms Lead.</li>
+        <li>Optional observers stay silent until hotwash.</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>Ground rules</h3>
+      <ul>
+        <li>Discussion only. No live system changes.</li>
+        <li>Use the facts in the current inject. Do not invent extra damage unless the facilitator adds it.</li>
+        <li>One speaker at a time. Commander keeps the decision log.</li>
+        <li>If a role is empty, the facilitator names a deputy before T+00.</li>
+        <li>Stop at 90 minutes even if debate is unfinished. Capture open items.</li>
+      </ul>
+    </article>
+  </div>
+
+  <article class="card">
+    <h3>Timed agenda</h3>
+    <ol class="tl">
+      <li>
+        <div class="meta"><h3>Brief and ground rules</h3></div>
+        <div class="org">Minutes 0 to 10 of the session, before T+00</div>
+        <p class="desc">Seat roles, read objectives, confirm the severity matrix and RACI are in front of the players.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Five injects</h3></div>
+        <div class="org">T+00 through T+75</div>
+        <p class="desc">Each inject has a prompt, facilitator questions, and a decision checkpoint. Keep the clock visible.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Hotwash</h3></div>
+        <div class="org">T+75 to T+90</div>
+        <p class="desc">Capture what worked, what stalled, and which playbook lines must change.</p>
+      </li>
+    </ol>
+  </article>
+
+  <article class="card">
+    <h3>Inject 1 · T+00 · Suspicious OAuth and cloud admin alert</h3>
+    <p>Identity monitoring reports a high-risk sign-in for a finance user, followed by consent to a new third-party application with broad mailbox and file scopes. Minutes later, a standing cloud administrator role activates outside the change window. No encryption is reported.</p>
+    <p><strong>Facilitator discussion questions</strong></p>
+    <ul>
+      <li>Is this still a SEV-3 validation, or already SEV-2?</li>
+      <li>Which logs must be exported before anyone resets the account?</li>
+      <li>Who is Incident Commander for this case, and who is informed versus consulted?</li>
+      <li>Does Legal / Privacy join now, or only if data access is confirmed?</li>
+    </ul>
+    <p><strong>Expected decision checkpoints</strong></p>
+    <ul>
+      <li>Severity assigned with a written reason.</li>
+      <li>Evidence preservation started: sign-in, consent, role activation, and application audit records.</li>
+      <li>Working bridge named. Next update time set.</li>
+    </ul>
+  </article>
+
+  <article class="card">
+    <h3>Inject 2 · T+15 · Token replay and new cloud credentials</h3>
+    <p>The same application token is used from an unfamiliar network. A new access key appears on a cloud automation identity. A mailbox forwarding rule is created. The finance user denies consenting to the application.</p>
+    <p><strong>Facilitator discussion questions</strong></p>
+    <ul>
+      <li>Which sessions and tokens are revoked first, and in what order?</li>
+      <li>Do you disable the user, the application, the automation identity, or all three?</li>
+      <li>What business process breaks if the automation identity is disabled immediately?</li>
+      <li>Has severity changed? Who must be elevated onto the bridge?</li>
+    </ul>
+    <p><strong>Expected decision checkpoints</strong></p>
+    <ul>
+      <li>Containment actions listed with owners, after evidence capture.</li>
+      <li>SEV-2 declared unless facts already support SEV-1.</li>
+      <li>Legal / Privacy consulted on hold and notice thresholds.</li>
+    </ul>
+  </article>
+
+  <article class="card">
+    <h3>Inject 3 · T+35 · Lateral movement and backup tampering</h3>
+    <p>Cloud audit logs show the automation identity listing object storage and reading backup-vault configuration. Retention on one vault drops from locked multi-week retention to one day. A jump host used by administrators shows a new remote session. Production files are still readable.</p>
+    <p><strong>Facilitator discussion questions</strong></p>
+    <ul>
+      <li>Does backup tampering alone raise this to SEV-1?</li>
+      <li>How do you freeze further vault changes without destroying forensic copies?</li>
+      <li>Which peer admin accounts and jump hosts enter scope now?</li>
+      <li>What does the Executive Sponsor need to hear in the next BLUF?</li>
+    </ul>
+    <p><strong>Expected decision checkpoints</strong></p>
+    <ul>
+      <li>SEV-1 declared, full bridge activated.</li>
+      <li>Immutable or offline backup copies identified and protected.</li>
+      <li>Executive and Legal notified. Internal status uses verified facts only.</li>
+    </ul>
+  </article>
+
+  <article class="card">
+    <h3>Inject 4 · T+55 · Staging indicators and limited encryption</h3>
+    <p>A non-production file share shows encrypted files and a ransom note. Production backup jobs fail. Large reads from object storage occurred overnight. A public leak site is not yet confirmed. Customer data may sit in the affected store.</p>
+    <p><strong>Facilitator discussion questions</strong></p>
+    <ul>
+      <li>What is contained, and what is still only suspected?</li>
+      <li>Do you start recovery of the non-production share, or keep the environment frozen?</li>
+      <li>Which data classes trigger a Legal / Privacy assessment now?</li>
+      <li>What will Comms tell employees who can already see the ransom note?</li>
+    </ul>
+    <p><strong>Expected decision checkpoints</strong></p>
+    <ul>
+      <li>Scope statement updated: identities, stores, backups, and data classes.</li>
+      <li>No production restore until Gate 1 backup integrity is documented.</li>
+      <li>Legal / Privacy owns the notice assessment. Comms holds external comment.</li>
+    </ul>
+  </article>
+
+  <article class="card">
+    <h3>Inject 5 · T+75 · Extortion and recovery decision</h3>
+    <p>An extortion message claims data theft and threatens publication unless payment is made. Immutable snapshots from before the retention change still exist. The business asks whether core services can return tomorrow. Law-enforcement contact is available through existing counsel channels.</p>
+    <p><strong>Facilitator discussion questions</strong></p>
+    <ul>
+      <li>Who decides on payment, publicity, and law-enforcement contact?</li>
+      <li>Can recovery start from verified snapshots while eradication continues on identity?</li>
+      <li>Which validation gates must pass before production restore?</li>
+      <li>What is the next executive update, and what remains unknown?</li>
+    </ul>
+    <p><strong>Expected decision checkpoints</strong></p>
+    <ul>
+      <li>Executive Sponsor records the extortion decision path with Legal / Privacy.</li>
+      <li>Recovery plan cites snapshot integrity, identity cleanliness, and staged restore gates.</li>
+      <li>Comms issues only approved internal language. External notice stays with counsel.</li>
+    </ul>
+  </article>
+
+  <article class="card">
+    <h3>Hotwash and after-action capture</h3>
+    <p class="muted">Spend the last 15 minutes on improvement, not on replaying the story. The scribe fills this template before the room disperses.</p>
+    <p class="mono">Exercise date and facilitator: [ ]</p>
+    <p class="mono">Roles filled / vacant: [ ]</p>
+    <p class="mono">What went well: [decisions that matched the playbook]</p>
+    <p class="mono">What stalled: [severity debate, missing logs, unclear authority]</p>
+    <p class="mono">Detection gaps: [ ]</p>
+    <p class="mono">Control hardening: [ ]</p>
+    <p class="mono">Playbook edits: [section and proposed change]</p>
+    <p class="mono">Owners and dates: [ ]</p>
+    <p class="mono">Executive Sponsor acceptance: [ ]</p>
+    <p class="muted">File the after-action record with the Improvement backlog. Re-run this tabletop after the highest-priority gaps close.</p>
+  </article>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span class="prompt">$</span> echo "© 2026 0xctnc · no trackers, no cookies · built for GitHub Pages"
+</div></footer>
+</body>
+</html>

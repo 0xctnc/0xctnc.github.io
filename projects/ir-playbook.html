@@ -246,7 +246,7 @@
         </tr>
         <tr>
           <th scope="row">SEV-2</th>
-          <td>Triggers: confirmed takeover of a privileged or high-value identity, malicious OAuth grant with sensitive scopes, or lateral movement without confirmed encryption. Triage SLA: 30 minutes to complete triage and confirm severity. Escalation: notify Legal / Privacy within 1 hour; brief the Executive Sponsor within 2 hours, then every 2 hours. Working bridge is Incident Commander, SecOps Lead, and Cloud / Identity Engineer, with Legal on call.</td>
+          <td>Triggers: confirmed takeover of a privileged or high-value identity, malicious OAuth grant with sensitive scopes, or lateral movement without confirmed encryption. Triage SLA: 30 minutes to complete triage and confirm severity. Escalation: notify Legal / Privacy within 1 hour; brief the Executive Sponsor within 2 hours, then every 2 hours. Raise to SEV-1, with immediate notice, if backup tampering, encryption, or likely regulated-data theft appears. Working bridge is Incident Commander, SecOps Lead, and Cloud / Identity Engineer, with Legal on call.</td>
           <td>Working</td>
         </tr>
         <tr>
@@ -304,16 +304,16 @@
 
   <article class="card">
     <h3>Contain</h3>
-    <p class="muted">CSF Respond, mitigation outcomes. Stop expansion first. Preserve volatile and immutable evidence before rebuilds erase it.</p>
+    <p class="muted">CSF Respond, mitigation outcomes. Preserve volatile and immutable evidence first. Then stop expansion. Rebuilds wait until that record exists.</p>
     <ol>
-      <li>Revoke interactive sessions, refresh tokens, and application tokens for confirmed compromised identities.</li>
+      <li>Capture volatile evidence before any revocation: active session lists, token metadata, sign-in snapshots, and cloud audit exports. Capture memory where feasible.</li>
+      <li>Preserve immutable snapshots and log copies in a clean account or vault the actor cannot reach. Place legal hold on relevant logs, snapshots, and mail stores.</li>
+      <li>After that capture, revoke interactive sessions, refresh tokens, and application tokens for confirmed compromised identities.</li>
       <li>Disable or tightly restrict the abused accounts and service principals. Remove unauthorized credentials and consent grants.</li>
       <li>Isolate affected hosts and workloads from production networks while keeping forensic access paths open.</li>
-      <li>Freeze backup deletion and retention changes. Place legal hold on relevant logs, snapshots, and mail stores.</li>
-      <li>Capture volatile evidence first: memory where feasible, active session lists, token metadata, and cloud audit exports.</li>
-      <li>Preserve immutable snapshots and log copies in a clean account or vault the actor cannot reach.</li>
+      <li>Freeze backup deletion and retention changes so containment cannot erase remaining recovery copies.</li>
       <li>Block known-bad application identifiers and consent paths at the identity provider.</li>
-      <li>Only after preservation, reset credentials that are required to keep containment stable.</li>
+      <li>Reset credentials that are required to keep containment stable only after the evidence record is stored.</li>
     </ol>
     <p class="muted">Do not wipe, reimage, or mass-restore during containment unless Legal / Privacy and the Incident Commander accept the evidence loss. Record every containment action with time, actor, and system.</p>
   </article>
@@ -385,9 +385,9 @@
           <td>Now</td>
         </tr>
         <tr>
-          <th scope="row">Privileged identity compromise confirmed</th>
-          <td>Notify Legal / Privacy and Executive Sponsor. Scope can jump from one account to the control plane.</td>
-          <td>Now</td>
+          <th scope="row">Privileged identity compromise confirmed, still SEV-2</th>
+          <td>Notify Legal / Privacy within 1 hour and brief the Executive Sponsor within 2 hours. Scope can jump from one account to the control plane. If backup tampering, encryption, or likely regulated-data theft is confirmed, raise to SEV-1 and use the immediate SEV-1 cadence.</td>
+          <td>SEV-2 SLA</td>
         </tr>
         <tr>
           <th scope="row">Backup deletion, retention cut, or vault-lock change</th>
@@ -453,7 +453,7 @@
         <li>Discussion only. No live system changes.</li>
         <li>Use the facts in the current inject. Do not invent extra damage unless the facilitator adds it.</li>
         <li>One speaker at a time. Commander keeps the decision log.</li>
-        <li>If a role is empty, the facilitator names a deputy before T+00.</li>
+        <li>If a role is empty, the facilitator names a deputy before the brief ends.</li>
         <li>Stop at 90 minutes even if debate is unfinished. Capture open items.</li>
       </ul>
     </article>
@@ -464,13 +464,13 @@
     <ol class="tl">
       <li>
         <div class="meta"><h3>Brief and ground rules</h3></div>
-        <div class="org">Minutes 0 to 10 of the session, before T+00</div>
+        <div class="org">T+00 to T+10</div>
         <p class="desc">Seat roles, read objectives, confirm the severity matrix and RACI are in front of the players.</p>
       </li>
       <li>
         <div class="meta"><h3>Five injects</h3></div>
-        <div class="org">T+00 through T+75</div>
-        <p class="desc">Each inject has a prompt, facilitator questions, and a decision checkpoint. Keep the clock visible.</p>
+        <div class="org">T+10 through T+75</div>
+        <p class="desc">Each inject has a non-overlapping time box, facilitator questions, and a decision checkpoint. Keep the clock visible.</p>
       </li>
       <li>
         <div class="meta"><h3>Hotwash</h3></div>
@@ -481,7 +481,7 @@
   </article>
 
   <article class="card">
-    <h3>Inject 1 · T+00 · Suspicious OAuth and cloud admin alert</h3>
+    <h3>Inject 1 · T+10 to T+23 · Suspicious OAuth and cloud admin alert</h3>
     <p>Identity monitoring reports a high-risk sign-in for a finance user, followed by consent to a new third-party application with broad mailbox and file scopes. Minutes later, a standing cloud administrator role activates outside the change window. No encryption is reported.</p>
     <p><strong>Facilitator discussion questions</strong></p>
     <ul>
@@ -494,12 +494,12 @@
     <ul>
       <li>Severity assigned with a written reason.</li>
       <li>Evidence preservation started: sign-in, consent, role activation, and application audit records.</li>
-      <li>Working bridge named. Next update time set.</li>
+      <li>If the case stays SEV-3, assign the ticket to the duty analyst and identity engineer. Name a working bridge only if the case is upgraded to SEV-2. Set the next update time either way.</li>
     </ul>
   </article>
 
   <article class="card">
-    <h3>Inject 2 · T+15 · Token replay and new cloud credentials</h3>
+    <h3>Inject 2 · T+23 to T+37 · Token replay and new cloud credentials</h3>
     <p>The same application token is used from an unfamiliar network. A new access key appears on a cloud automation identity. A mailbox forwarding rule is created. The finance user denies consenting to the application.</p>
     <p><strong>Facilitator discussion questions</strong></p>
     <ul>
@@ -517,7 +517,7 @@
   </article>
 
   <article class="card">
-    <h3>Inject 3 · T+35 · Lateral movement and backup tampering</h3>
+    <h3>Inject 3 · T+37 to T+51 · Lateral movement and backup tampering</h3>
     <p>Cloud audit logs show the automation identity listing object storage and reading backup-vault configuration. Retention on one vault drops from locked multi-week retention to one day. A jump host used by administrators shows a new remote session. Production files are still readable.</p>
     <p><strong>Facilitator discussion questions</strong></p>
     <ul>
@@ -535,7 +535,7 @@
   </article>
 
   <article class="card">
-    <h3>Inject 4 · T+55 · Staging indicators and limited encryption</h3>
+    <h3>Inject 4 · T+51 to T+65 · Staging indicators and limited encryption</h3>
     <p>A non-production file share shows encrypted files and a ransom note. Production backup jobs fail. Large reads from object storage occurred overnight. A public leak site is not yet confirmed. Customer data may sit in the affected store.</p>
     <p><strong>Facilitator discussion questions</strong></p>
     <ul>
@@ -553,7 +553,7 @@
   </article>
 
   <article class="card">
-    <h3>Inject 5 · T+75 · Extortion and recovery decision</h3>
+    <h3>Inject 5 · T+65 to T+75 · Extortion and recovery decision</h3>
     <p>An extortion message claims data theft and threatens publication unless payment is made. Immutable snapshots from before the retention change still exist. The business asks whether core services can return tomorrow. Law-enforcement contact is available through existing counsel channels.</p>
     <p><strong>Facilitator discussion questions</strong></p>
     <ul>
@@ -572,7 +572,7 @@
 
   <article class="card">
     <h3>Hotwash and after-action capture</h3>
-    <p class="muted">Spend the last 15 minutes on improvement, not on replaying the story. The scribe fills this template before the room disperses.</p>
+    <p class="muted">From T+75 to T+90, spend the last 15 minutes on improvement, not on replaying the story. The scribe fills this template before the room disperses.</p>
     <p class="mono">Exercise date and facilitator: [ ]</p>
     <p class="mono">Roles filled / vacant: [ ]</p>
     <p class="mono">What went well: [decisions that matched the playbook]</p>

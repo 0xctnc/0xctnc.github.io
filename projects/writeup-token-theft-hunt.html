@@ -92,7 +92,7 @@
         <li>Non-interactive sign-in or token issuance appears from TEST-NET-2 or TEST-NET-3 after a quieter interactive session from TEST-NET-1.</li>
         <li>Directory audit shows consent, a permission grant, or an application credential add near the start of the window.</li>
         <li>Resource logs show mailbox, file, or directory reads that the user denies, using the same application identifier.</li>
-        <li>Revoking refresh tokens stops the unfamiliar API use. A password reset alone does not.</li>
+        <li>Revoking refresh tokens stops new access-token issuance for that session. Already issued access tokens can remain valid until expiry, and an added application credential can keep API use alive. A password reset alone does not end either path.</li>
       </ul>
     </div>
     <div class="card">
@@ -191,7 +191,7 @@
     <li>
       <div class="meta"><h3>T4 · 2026-03-16 09:47 UTC · persistence</h3></div>
       <div class="org">Directory audit · TEST-NET-2</div>
-      <p class="desc">Successful <span class="mono">Add service principal credentials</span> on <span class="mono">alice-svc</span>, initiated from 198.51.100[.]24. The application can now authenticate as itself after the user session is revoked. This matches the public application-credential detection and raises the case from token replay to persistence.</p>
+      <p class="desc">Successful <span class="mono">Add service principal credentials</span> on <span class="mono">alice-svc</span>, initiated from 198.51.100[.]24. The application can now authenticate as itself after user refresh tokens are revoked. Already issued user access tokens may also remain usable until they expire. This matches the public application-credential detection and raises the case from token replay to persistence.</p>
     </li>
     <li>
       <div class="meta"><h3>T5 · 2026-03-16 10:05 UTC · user report and hunt expansion</h3></div>
@@ -214,13 +214,13 @@
   <div class="card">
     <table>
       <tbody>
-        <tr><th scope="row">Revoke user refresh tokens</th><td>Stops replay of the stolen user session and forces reauthentication. Breaks the user's mail clients and mobile sessions until they sign in again. Does not remove an application credential or a still-valid app-only token. Do this after sign-in export when the case is confirmed or highly likely.</td></tr>
+        <tr><th scope="row">Revoke user refresh tokens</th><td>Stops new access-token issuance for the stolen user session and forces reauthentication. Breaks the user's mail clients and mobile sessions until they sign in again. Does not instantly invalidate access tokens that were already issued, and does not remove an application credential or a still-valid app-only token. Watch resource logs until those access tokens expire or continuous access evaluation cuts them off. Do this after sign-in export when the case is confirmed or highly likely.</td></tr>
         <tr><th scope="row">Revoke application sessions and grants</th><td>Removes the illicit consent path. Needed when the actor is using a delegated grant rather than only a stolen cookie. Users of a sanctioned application lose that integration until consent is restored. Confirm the application identifier before revoking a tenant-wide grant.</td></tr>
         <tr><th scope="row">Delete added application credentials</th><td>Removes persistence that survives user-token revoke. Required once T4-style credential addition is confirmed. Capture credential identifiers and creation audit first. Rotate remaining legitimate credentials with the application owner.</td></tr>
         <tr><th scope="row">Disable the user</th><td>Strong stop for interactive and many delegated paths. High business impact. Does not by itself disable app-only authentication. Use when privilege is high or token revoke cannot be confirmed.</td></tr>
         <tr><th scope="row">Disable the service principal</th><td>Stops app-only and delegated use of that application. Correct when the application itself is attacker-controlled. Harmful if the application is a production integration that was only granted too much privilege. Prefer grant removal plus credential delete when the app is legitimate and the consent was not.</td></tr>
         <tr><th scope="row">Conditional access tightening</th><td>Require compliant device, phishing-resistant MFA, or block legacy clients. Useful to prevent the next theft. Weak against a token that is already issued, until the next evaluation or revoke. Do not treat a new policy as containment of the current session.</td></tr>
-        <tr><th scope="row">Password reset</th><td>Necessary if the password is burned. Insufficient for token theft. Attackers who already hold a refresh token continue until tokens are revoked. Reset after export if password compromise is in scope.</td></tr>
+        <tr><th scope="row">Password reset</th><td>Necessary if the password is burned. Insufficient for token theft. Attackers who already hold a refresh token continue until refresh tokens are revoked, and already issued access tokens can still work until expiry. Reset after export if password compromise is in scope.</td></tr>
         <tr><th scope="row">Evidence preservation</th><td>Export sign-in, audit, and resource logs, plus mailbox-rule and consent snapshots, before mass disable where the platform overwrite risk is real. Some revoke actions are themselves logged and useful. Do not delay revoke for hours of extra hunting if mail send or privilege grant is ongoing.</td></tr>
       </tbody>
     </table>
@@ -231,7 +231,7 @@
       <h3>Prefer first</h3>
       <ul>
         <li>Export the three telemetry planes.</li>
-        <li>Revoke user refresh tokens for confirmed stolen sessions.</li>
+        <li>Revoke user refresh tokens for confirmed stolen sessions, then watch for continued access-token use until expiry.</li>
         <li>Remove illicit grants and added credentials.</li>
         <li>Block further consent to the attacker application identifier.</li>
       </ul>

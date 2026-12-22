@@ -304,14 +304,14 @@
 
   <article class="card">
     <h3>Contain</h3>
-    <p class="muted">CSF Respond, mitigation outcomes. Preserve volatile and immutable evidence first. Then stop expansion. Rebuilds wait until that record exists.</p>
+    <p class="muted">CSF Respond, mitigation outcomes. Capture volatile evidence first. Freeze backup deletion before copying snapshots. Then stop expansion. Rebuilds wait until that record exists.</p>
     <ol>
       <li>Capture volatile evidence before any revocation: active session lists, token metadata, sign-in snapshots, and cloud audit exports. Capture memory where feasible.</li>
+      <li>Freeze backup deletion and retention changes immediately so snapshots cannot be erased while copies are made.</li>
       <li>Preserve immutable snapshots and log copies in a clean account or vault the actor cannot reach. Place legal hold on relevant logs, snapshots, and mail stores.</li>
       <li>After that capture, revoke interactive sessions, refresh tokens, and application tokens for confirmed compromised identities.</li>
       <li>Disable or tightly restrict the abused accounts and service principals. Remove unauthorized credentials and consent grants.</li>
       <li>Isolate affected hosts and workloads from production networks while keeping forensic access paths open.</li>
-      <li>Freeze backup deletion and retention changes so containment cannot erase remaining recovery copies.</li>
       <li>Block known-bad application identifiers and consent paths at the identity provider.</li>
       <li>Reset credentials that are required to keep containment stable only after the evidence record is stored.</li>
     </ol>

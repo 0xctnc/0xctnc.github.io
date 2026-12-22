@@ -120,6 +120,9 @@ p{margin:0 0 1rem}
 .soon{border-style:dashed;opacity:.85}
 .soon .badge{font:.72rem var(--mono);color:var(--g);border:1px solid rgba(57,255,136,.4);padding:.1rem .5rem;border-radius:4px}
 .soon p{margin:.6rem 0 0;color:var(--muted);font-size:.92rem}
+#projects .card h3{margin-bottom:.7rem}
+#projects .card .muted{margin-bottom:0}
+#projects .card .links{margin-top:.9rem}
 
 /* ATT&CK coverage */
 #coverage{scroll-margin-top:1.5rem}

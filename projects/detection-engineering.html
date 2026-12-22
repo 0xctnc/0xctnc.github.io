@@ -6,15 +6,15 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Detection Engineering Library · 0xctnc</title>
-<meta name="description" content="0xctnc: public Sigma detection library for AWS CloudTrail and Microsoft Entra ID, with pySigma KQL and SPL conversions, synthetic CI fixtures, and generated ATT&amp;CK coverage.">
+<meta name="description" content="0xctnc: public Sigma detection library for AWS CloudTrail, Microsoft Entra ID, Windows, and Linux, with pySigma KQL and SPL conversions, synthetic CI fixtures, and generated ATT&amp;CK coverage.">
 <link rel="canonical" href="https://0xctnc.github.io/projects/detection-engineering.html">
 <meta property="og:title" content="Detection Engineering Library · 0xctnc">
-<meta property="og:description" content="0xctnc: public Sigma detection library for AWS CloudTrail and Microsoft Entra ID, with pySigma KQL and SPL conversions, synthetic CI fixtures, and generated ATT&amp;CK coverage.">
+<meta property="og:description" content="0xctnc: public Sigma detection library for AWS CloudTrail, Microsoft Entra ID, Windows, and Linux, with pySigma KQL and SPL conversions, synthetic CI fixtures, and generated ATT&amp;CK coverage.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://0xctnc.github.io/projects/detection-engineering.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Detection Engineering Library · 0xctnc">
-<meta name="twitter:description" content="0xctnc: public Sigma detection library for AWS CloudTrail and Microsoft Entra ID, with pySigma KQL and SPL conversions, synthetic CI fixtures, and generated ATT&amp;CK coverage.">
+<meta name="twitter:description" content="0xctnc: public Sigma detection library for AWS CloudTrail, Microsoft Entra ID, Windows, and Linux, with pySigma KQL and SPL conversions, synthetic CI fixtures, and generated ATT&amp;CK coverage.">
 <meta name="theme-color" content="#0a0d0b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/site.css">
@@ -38,12 +38,14 @@
 
   <header class="article-head">
     <h1>Detection Engineering Library</h1>
-    <p class="subtitle">Five authored Sigma rules for AWS CloudTrail and Microsoft Entra ID, converted to KQL and SPL, tested with synthetic fixtures, and mapped to ATT&amp;CK in CI.</p>
+    <p class="subtitle">Ten authored Sigma rules for AWS CloudTrail, Microsoft Entra ID, Windows, and Linux, converted to KQL and SPL, tested with synthetic fixtures, and mapped to ATT&amp;CK in CI.</p>
     <div class="meta-pills">
       <span class="meta-pill">detection engineering</span>
       <span class="meta-pill">Sigma</span>
       <span class="meta-pill">AWS CloudTrail</span>
       <span class="meta-pill">Microsoft Entra ID</span>
+      <span class="meta-pill">Windows</span>
+      <span class="meta-pill">Linux</span>
       <span class="meta-pill">ATT&amp;CK</span>
     </div>
     <div class="links">
@@ -55,8 +57,8 @@
 
   <article>
     <h2>Overview</h2>
-    <p>The public library at <a href="https://github.com/0xctnc/detection-engineering" rel="noopener noreferrer">https://github.com/0xctnc/detection-engineering</a> holds five authored Sigma rules for cloud identity and AWS control-plane activity. Two rules read AWS CloudTrail. Three rules read Microsoft Entra ID audit or sign-in logs. Each rule is written from public ATT&amp;CK technique pages and vendor telemetry documentation.</p>
-    <p>CI converts every rule with pySigma to Microsoft Sentinel KQL and Splunk SPL, evaluates synthetic true-positive and near-miss fixtures, and regenerates ATT&amp;CK coverage from the rule tags. As of 2026-12-21 that generated map is 5 rules, 5 techniques, and 4 tactics.</p>
+    <p>The public library at <a href="https://github.com/0xctnc/detection-engineering" rel="noopener noreferrer">https://github.com/0xctnc/detection-engineering</a> holds ten authored Sigma rules across Cloud and Endpoint telemetry. Two rules read AWS CloudTrail. Three rules read Microsoft Entra ID audit or sign-in logs. Three rules read Windows process-creation events. Two rules read Linux process-creation events. Each rule is written from public ATT&amp;CK technique pages and vendor telemetry documentation.</p>
+    <p>CI converts every rule with pySigma to Microsoft Sentinel KQL and Splunk SPL, evaluates synthetic true-positive and near-miss fixtures, and regenerates ATT&amp;CK coverage from the rule tags. As of 2026-12-22 that generated map is 10 rules, 10 techniques, and 6 tactics.</p>
 
     <div class="callout">
       <strong>scope</strong>
@@ -81,43 +83,70 @@
         <thead><tr><th scope="col">Rule</th><th scope="col">Log source</th><th scope="col">ATT&amp;CK</th></tr></thead>
         <tbody>
           <tr>
-            <td>AWS CloudTrail Logging Tampering</td>
+            <td><a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/cloud/aws_cloudtrail/aws_cloudtrail_logging_tampering.yml" rel="noopener noreferrer">AWS CloudTrail Logging Tampering</a></td>
             <td>AWS CloudTrail</td>
             <td><a href="https://attack.mitre.org/techniques/T1562/008/" rel="noopener noreferrer">T1562.008</a></td>
           </tr>
           <tr>
-            <td>AWS IAM Access Key Created for Another User or Unexpected Principal</td>
+            <td><a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/cloud/aws_cloudtrail/aws_iam_access_key_created.yml" rel="noopener noreferrer">AWS IAM Access Key Created for Another User or Unexpected Principal</a></td>
             <td>AWS CloudTrail</td>
             <td><a href="https://attack.mitre.org/techniques/T1098/001/" rel="noopener noreferrer">T1098.001</a></td>
           </tr>
           <tr>
-            <td>Entra ID Application or Service Principal Credential Added</td>
+            <td><a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/cloud/entra_id/entra_oauth_app_credential_added.yml" rel="noopener noreferrer">Entra ID Application or Service Principal Credential Added</a></td>
             <td>Microsoft Entra ID audit logs</td>
             <td><a href="https://attack.mitre.org/techniques/T1098/001/" rel="noopener noreferrer">T1098.001</a></td>
           </tr>
           <tr>
-            <td>Entra ID High-Privilege OAuth Application Consent</td>
+            <td><a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/cloud/entra_id/entra_high_priv_oauth_consent.yml" rel="noopener noreferrer">Entra ID High-Privilege OAuth Application Consent</a></td>
             <td>Microsoft Entra ID audit logs</td>
             <td><a href="https://attack.mitre.org/techniques/T1528/" rel="noopener noreferrer">T1528</a></td>
           </tr>
           <tr>
-            <td>Entra ID Password Spray via Legacy Auth or Invalid Credentials</td>
+            <td><a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/cloud/entra_id/entra_password_spray_legacy_auth.yml" rel="noopener noreferrer">Entra ID Password Spray via Legacy Auth or Invalid Credentials</a></td>
             <td>Microsoft Entra ID sign-in logs</td>
             <td><a href="https://attack.mitre.org/techniques/T1078/004/" rel="noopener noreferrer">T1078.004</a>, <a href="https://attack.mitre.org/techniques/T1110/003/" rel="noopener noreferrer">T1110.003</a></td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/windows/process_creation/powershell_encoded_command_download_cradle.yml" rel="noopener noreferrer">PowerShell Encoded Command or Download Cradle Execution</a></td>
+            <td>Windows process creation</td>
+            <td><a href="https://attack.mitre.org/techniques/T1059/001/" rel="noopener noreferrer">T1059.001</a></td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/windows/process_creation/schtasks_suspicious_task_creation.yml" rel="noopener noreferrer">Suspicious Scheduled Task Creation via schtasks</a></td>
+            <td>Windows process creation</td>
+            <td><a href="https://attack.mitre.org/techniques/T1053/005/" rel="noopener noreferrer">T1053.005</a></td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/windows/process_creation/lsass_dump_lolbin.yml" rel="noopener noreferrer">LSASS Memory Dump via comsvcs MiniDump or ProcDump</a></td>
+            <td>Windows process creation</td>
+            <td><a href="https://attack.mitre.org/techniques/T1003/001/" rel="noopener noreferrer">T1003.001</a></td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/linux/process_creation/linux_sudoers_modification.yml" rel="noopener noreferrer">Suspicious Modification of sudoers or sudoers.d</a></td>
+            <td>Linux process creation</td>
+            <td><a href="https://attack.mitre.org/techniques/T1548/003/" rel="noopener noreferrer">T1548.003</a></td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/linux/process_creation/linux_curl_wget_pipe_shell.yml" rel="noopener noreferrer">curl or wget Download Piped to a Unix Shell</a></td>
+            <td>Linux process creation</td>
+            <td><a href="https://attack.mitre.org/techniques/T1059/004/" rel="noopener noreferrer">T1059.004</a></td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p>The CloudTrail tampering rule looks for successful <code>StopLogging</code> or <code>DeleteTrail</code> calls, and for <code>UpdateTrail</code> changes that disable multi-Region coverage, global service events, or log file validation. Failed API calls are filtered out. Converted KQL and SPL for every rule are committed in the repository.</p>
+    <p>The CloudTrail tampering rule looks for successful <code>StopLogging</code> or <code>DeleteTrail</code> calls, and for <code>UpdateTrail</code> changes that disable multi-Region coverage, global service events, or log file validation. Failed API calls are filtered out. The Windows rules look for encoded PowerShell or download cradles, scheduled-task creation that launches an interpreter or writes to a user-writable path, and LSASS dumping through <code>comsvcs</code> MiniDump or ProcDump. The Linux rules look for non-<code>visudo</code> writes to sudoers policy and for <code>curl</code> or <code>wget</code> downloads piped into a Unix shell. Converted KQL and SPL for every rule are committed in the repository.</p>
 
     <h2>False-Positive Tuning Approach</h2>
-    <p>The public rules stay high-signal on purpose. In an enterprise tenant, tune with allow-lists that name the expected principal, application, and change path. Do not drop the detection condition itself.</p>
+    <p>The public rules stay high-signal on purpose. In an enterprise tenant, tune with allow-lists that name the expected principal, application, parent process, and change path. Do not drop the detection condition itself.</p>
     <ul class="checklist">
       <li>Exclude known IaC and CI/CD automation principals that create access keys or rotate application credentials on a documented schedule, and keep alerting when any other principal performs the same action.</li>
       <li>Route break-glass accounts through a separate monitored process. A Root or emergency-admin key create should still page, even if the identity is approved.</li>
       <li>Allow approved app registrations and sanctioned line-of-business consent grants by application identifier, not by a broad “administrator consent” exception.</li>
       <li>Treat planned CloudTrail redesign as a change window with a ticket, rather than suppressing <code>StopLogging</code>, <code>DeleteTrail</code>, or validation-disable events for every account.</li>
       <li>For password spray, investigate bursts by source and distinct accounts. A single mistyped password or one leftover legacy mail client is a near miss, not a reason to disable the rule.</li>
+      <li>For Windows process creation, baseline software-deployment parents that launch encoded PowerShell, installer-created scheduled tasks, and documented crash-dump investigations. Allowlist the parent, signer, and destination rather than the interpreter or dump utility alone.</li>
+      <li>For Linux process creation, allowlist configuration-management users that write reviewed sudoers fragments, and pin vendor install one-liners to the exact URL host and invoking parent. Keep <code>visudo</code> edits out of the sudoers rule, and keep training hosts that demonstrate curl-to-shell out of production alert routing.</li>
     </ul>
     <div class="callout warn">
       <strong>tuning limit</strong>
@@ -132,7 +161,7 @@
           <tr><td>True-positive fixtures</td><td>Each rule matches a synthetic event that should fire.</td></tr>
           <tr><td>Near-miss fixtures</td><td>Each rule stays quiet on a nearby benign event.</td></tr>
           <tr><td>pySigma conversion</td><td>Committed KQL and SPL still match a fresh conversion of the Sigma YAML.</td></tr>
-          <tr><td>ATT&amp;CK coverage</td><td>Generated coverage still matches the rule tags: 5 rules, 5 techniques, 4 tactics.</td></tr>
+          <tr><td>ATT&amp;CK coverage</td><td>Generated coverage still matches the rule tags: 10 rules, 10 techniques, 6 tactics.</td></tr>
         </tbody>
       </table>
     </div>

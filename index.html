@@ -138,29 +138,9 @@
 
 <section id="coverage"><div class="wrap">
   <h2>$ cat attack-coverage.txt</h2>
-  <p class="lead">17 techniques across 6 tactics. Coverage is Sigma rules only, as of 2026-12-09.</p>
-  <p class="muted">Tactics follow ATT&amp;CK order. Each count is the number of Sigma rules tagged with that technique under that tactic. The same technique can be listed under more than one tactic.</p>
+  <p class="lead">5 techniques across 4 tactics. Coverage is 5 authored Sigma rules in <a href="https://github.com/0xctnc/detection-engineering" rel="noopener noreferrer">https://github.com/0xctnc/detection-engineering</a>, as of 2026-12-21.</p>
+  <p class="muted">These authored rules are validated in CI against synthetic fixtures. Tactics follow ATT&amp;CK order. Each count is the number of Sigma rules tagged with that technique under that tactic. Production use still needs false-positive tuning, such as excluding known IaC or CI/CD automation principals, break-glass accounts, and approved app registrations, without blinding the rule.</p>
   <div class="grid">
-    <div class="card cov">
-      <h3 id="cov-reconnaissance">Reconnaissance</h3>
-      <table aria-labelledby="cov-reconnaissance">
-        <thead><tr><th scope="col">Technique</th><th scope="col">Rules</th></tr></thead>
-        <tbody>
-          <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1592/" rel="noopener noreferrer">T1592</a> <span class="tname">Gather Victim Host Information</span></td>
-            <td>1</td>
-          </tr>
-          <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1595/" rel="noopener noreferrer">T1595</a> <span class="tname">Active Scanning</span></td>
-            <td>1</td>
-          </tr>
-          <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1595/003/" rel="noopener noreferrer">T1595.003</a> <span class="tname">Active Scanning: Wordlist Scanning</span></td>
-            <td>2</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
     <div class="card cov">
       <h3 id="cov-initial-access">Initial Access</h3>
       <table aria-labelledby="cov-initial-access">
@@ -168,34 +148,6 @@
         <tbody>
           <tr>
             <td><a href="https://attack.mitre.org/techniques/T1078/004/" rel="noopener noreferrer">T1078.004</a> <span class="tname">Valid Accounts: Cloud Accounts</span></td>
-            <td>1</td>
-          </tr>
-          <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1190/" rel="noopener noreferrer">T1190</a> <span class="tname">Exploit Public-Facing Application</span></td>
-            <td>3</td>
-          </tr>
-          <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1195/002/" rel="noopener noreferrer">T1195.002</a> <span class="tname">Supply Chain Compromise: Compromise Software Supply Chain</span></td>
-            <td>1</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="card cov">
-      <h3 id="cov-execution">Execution</h3>
-      <table aria-labelledby="cov-execution">
-        <thead><tr><th scope="col">Technique</th><th scope="col">Rules</th></tr></thead>
-        <tbody>
-          <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1053/003/" rel="noopener noreferrer">T1053.003</a> <span class="tname">Scheduled Task/Job: Cron</span></td>
-            <td>1</td>
-          </tr>
-          <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1059/" rel="noopener noreferrer">T1059</a> <span class="tname">Command and Scripting Interpreter</span></td>
-            <td>1</td>
-          </tr>
-          <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1059/006/" rel="noopener noreferrer">T1059.006</a> <span class="tname">Command and Scripting Interpreter: Python</span></td>
             <td>1</td>
           </tr>
         </tbody>
@@ -207,19 +159,19 @@
         <thead><tr><th scope="col">Technique</th><th scope="col">Rules</th></tr></thead>
         <tbody>
           <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1053/003/" rel="noopener noreferrer">T1053.003</a> <span class="tname">Scheduled Task/Job: Cron</span></td>
-            <td>1</td>
-          </tr>
-          <tr>
             <td><a href="https://attack.mitre.org/techniques/T1098/001/" rel="noopener noreferrer">T1098.001</a> <span class="tname">Account Manipulation: Additional Cloud Credentials</span></td>
             <td>2</td>
           </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card cov">
+      <h3 id="cov-defense-evasion">Defense Evasion</h3>
+      <table aria-labelledby="cov-defense-evasion">
+        <thead><tr><th scope="col">Technique</th><th scope="col">Rules</th></tr></thead>
+        <tbody>
           <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1098/004/" rel="noopener noreferrer">T1098.004</a> <span class="tname">Account Manipulation: SSH Authorized Keys</span></td>
-            <td>1</td>
-          </tr>
-          <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1546/018/" rel="noopener noreferrer">T1546.018</a> <span class="tname">Event Triggered Execution: Python Startup Hooks</span></td>
+            <td><a href="https://attack.mitre.org/techniques/T1562/008/" rel="noopener noreferrer">T1562.008</a> <span class="tname">Impair Defenses: Disable or Modify Cloud Logs</span></td>
             <td>1</td>
           </tr>
         </tbody>
@@ -232,30 +184,10 @@
         <tbody>
           <tr>
             <td><a href="https://attack.mitre.org/techniques/T1110/003/" rel="noopener noreferrer">T1110.003</a> <span class="tname">Brute Force: Password Spraying</span></td>
-            <td>2</td>
+            <td>1</td>
           </tr>
           <tr>
             <td><a href="https://attack.mitre.org/techniques/T1528/" rel="noopener noreferrer">T1528</a> <span class="tname">Steal Application Access Token</span></td>
-            <td>1</td>
-          </tr>
-          <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1552/001/" rel="noopener noreferrer">T1552.001</a> <span class="tname">Unsecured Credentials: Credentials In Files</span></td>
-            <td>1</td>
-          </tr>
-          <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1552/005/" rel="noopener noreferrer">T1552.005</a> <span class="tname">Unsecured Credentials: Cloud Instance Metadata API</span></td>
-            <td>1</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="card cov">
-      <h3 id="cov-impact">Impact</h3>
-      <table aria-labelledby="cov-impact">
-        <thead><tr><th scope="col">Technique</th><th scope="col">Rules</th></tr></thead>
-        <tbody>
-          <tr>
-            <td><a href="https://attack.mitre.org/techniques/T1485/" rel="noopener noreferrer">T1485</a> <span class="tname">Data Destruction</span></td>
             <td>1</td>
           </tr>
         </tbody>
@@ -266,7 +198,38 @@
 
 <section id="projects"><div class="wrap">
   <h2>$ ls ~/projects ~/writeups</h2>
-  <div class="card soon"><span class="badge">coming soon</span><p>Selected projects and write-ups will be added here.</p></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Detection Engineering Library</h3>
+      <p class="muted">Five authored Sigma rules for AWS CloudTrail and Microsoft Entra ID, with pySigma KQL and SPL conversions, synthetic CI fixtures, and generated ATT&amp;CK coverage.</p>
+      <div class="links">
+        <a class="btn primary" href="/projects/detection-engineering.html">overview →</a>
+        <a class="btn" href="https://github.com/0xctnc/detection-engineering" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Security Operations CLI Toolkit</h3>
+      <p class="muted">Python 3.12 CLI for IOC defanging, JSONL log triage, and Sigma conversion through official pySigma Kusto and Splunk backends.</p>
+      <div class="links">
+        <a class="btn primary" href="/projects/sec-toolkit.html">overview →</a>
+        <a class="btn" href="https://github.com/0xctnc/sec-toolkit" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Cloud Incident Response Playbook &amp; Tabletop</h3>
+      <p class="muted">Enterprise incident response playbook and 90-minute tabletop kit mapped to NIST SP 800-61 Rev. 3 and CSF 2.0.</p>
+      <div class="links">
+        <a class="btn primary" href="/projects/ir-playbook.html">overview →</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>AI Agent Security Threat Model</h3>
+      <p class="muted">Threat model for a generic tool-using enterprise AI agent, mapped to STRIDE, the OWASP Top 10 for LLM Applications, and MITRE ATLAS.</p>
+      <div class="links">
+        <a class="btn primary" href="/projects/ai-agent-threat-model.html">overview →</a>
+      </div>
+    </div>
+  </div>
 </div></section>
 
 </main>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Security Operations CLI Toolkit · 0xctnc</title>
+<meta name="description" content="0xctnc: Python 3.12 security operations CLI for IOC defanging, JSONL log triage, and Sigma conversion through official pySigma backends.">
+<link rel="canonical" href="https://0xctnc.github.io/projects/sec-toolkit.html">
+<meta property="og:title" content="Security Operations CLI Toolkit · 0xctnc">
+<meta property="og:description" content="0xctnc: Python 3.12 security operations CLI for IOC defanging, JSONL log triage, and Sigma conversion through official pySigma backends.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://0xctnc.github.io/projects/sec-toolkit.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Security Operations CLI Toolkit · 0xctnc">
+<meta name="twitter:description" content="0xctnc: Python 3.12 security operations CLI for IOC defanging, JSONL log triage, and Sigma conversion through official pySigma backends.">
+<meta name="theme-color" content="#0a0d0b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body class="writeup">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Primary"><div class="wrap">
+  <a class="brand" href="/"><span>~/</span>0xctnc</a>
+  <ul>
+    <li><a href="/#about">about</a></li>
+    <li><a href="/#experience">experience</a></li>
+    <li><a href="/#certs">certs</a></li>
+    <li><a href="/#platforms">platforms</a></li>
+    <li><a href="/#coverage">coverage</a></li>
+    <li><a href="/#projects">projects</a></li>
+  </ul>
+</div></nav>
+
+<main id="main" class="subpage"><div class="wrap">
+  <p class="breadcrumb"><a href="/">home</a><span>/</span><a href="/#projects">projects</a><span>/</span>sec-toolkit</p>
+
+  <header class="article-head">
+    <h1>Security Operations CLI Toolkit</h1>
+    <p class="subtitle">A Python 3.12 command-line toolkit for IOC handling, JSONL log triage, and Sigma conversion with official pySigma Kusto and Splunk backends.</p>
+    <div class="meta-pills">
+      <span class="meta-pill">security operations</span>
+      <span class="meta-pill">Python 3.12</span>
+      <span class="meta-pill">IOC handling</span>
+      <span class="meta-pill">Sigma</span>
+    </div>
+    <div class="links">
+      <a class="btn primary" href="https://github.com/0xctnc/sec-toolkit" rel="noopener noreferrer">&gt; GitHub</a>
+      <a class="btn" href="/#projects">back to projects</a>
+    </div>
+  </header>
+
+  <article>
+    <h2>Overview</h2>
+    <p>The public toolkit at <a href="https://github.com/0xctnc/sec-toolkit" rel="noopener noreferrer">https://github.com/0xctnc/sec-toolkit</a> is a small Python 3.12 CLI named <code>sec-toolkit</code>. It covers three operator tasks: defang and classify indicators, summarize JSONL audit or sign-in logs, and convert Sigma rules to KQL or SPL.</p>
+    <p><code>ioc-defang</code> and <code>log-triage</code> use only the Python standard library. <code>sigma-convert</code> is a thin wrapper around official <a href="https://github.com/SigmaHQ/pySigma" rel="noopener noreferrer">pySigma</a> Kusto and Splunk backends. It does not reimplement Sigma conversion.</p>
+
+    <div class="callout">
+      <strong>fixtures</strong>
+      <p>Tests and examples use RFC 5737 documentation addresses and reserved example domains. Private, loopback, link-local, and CGNAT addresses are flagged so internal IPs are not published by accident.</p>
+    </div>
+
+    <h2>Commands</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Command</th><th scope="col">Role</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>ioc-defang</code></td>
+            <td>Defang, refang, and classify IPv4, IPv6, URLs, domains, and SHA-256, SHA-1, or MD5 hashes. Private and other non-public addresses are flagged.</td>
+          </tr>
+          <tr>
+            <td><code>log-triage</code></td>
+            <td>Summarize generic JSONL cloud audit or sign-in logs: field, time, and status filters, top actors, top source IPs, rare event types, and suspicious error bursts.</td>
+          </tr>
+          <tr>
+            <td><code>sigma-convert</code></td>
+            <td>Validate a Sigma YAML file or directory and convert it with <code>pySigma-backend-kusto</code> for Sentinel KQL or <code>pySigma-backend-splunk</code> for Splunk SPL.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><code>sec-toolkit ioc-defang indicators.txt --mode defang
+sec-toolkit log-triage audit-events --status failure
+sec-toolkit sigma-convert rules/signin.yml --target kql</code></pre>
+    <p>Azure sign-in rules map onto the <code>SigninLogs</code> table. Windows process-creation rules use the Azure Monitor pipeline so KQL targets <code>SecurityEvent</code>. Other log sources fall back to generic Kusto output from the official backend.</p>
+
+    <h2>Architecture</h2>
+    <div class="arch" role="img" aria-label="CLI entrypoint branching to IOC defang, log triage, and Sigma conversion">
+      <div class="arch-row">
+        <div class="arch-box">sec-toolkit CLI</div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-box">ioc-defang</div>
+        <div class="arch-box">log-triage</div>
+        <div class="arch-box">sigma-convert</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Module</th><th scope="col">Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>cli.py</code></td><td>argparse entrypoint: <code>sec-toolkit &lt;subcommand&gt;</code>.</td></tr>
+          <tr><td><code>ioc_defang.py</code></td><td>Standard-library IOC extraction, defang or refang, and private-IP flags.</td></tr>
+          <tr><td><code>log_triage.py</code></td><td>Standard-library JSONL parsing, filters, and summaries.</td></tr>
+          <tr><td><code>sigma_convert.py</code></td><td>pySigma loader plus official Kusto and Splunk backends.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>pySigma is held at 1.5.1 because the current Kusto backend requires the 1.x API, while Splunk backend 3.x requires 2.x. The repository therefore pins the latest mutually compatible official backends.</p>
+
+    <h2>CI</h2>
+    <ul class="checklist">
+      <li>ruff lint and format checks on the Python sources.</li>
+      <li>pytest against RFC 5737 fixtures and sample Sigma YAML.</li>
+      <li>yamllint on repository YAML.</li>
+      <li>gitleaks scan of git history.</li>
+    </ul>
+
+    <h2>Source</h2>
+    <p>Install notes, command examples, and tests are in <a href="https://github.com/0xctnc/sec-toolkit" rel="noopener noreferrer">https://github.com/0xctnc/sec-toolkit</a>.</p>
+    <p><a class="btn" href="/#projects">&gt; back to projects</a></p>
+  </article>
+</div></main>
+
+<footer><div class="wrap">
+  <span class="prompt">$</span> echo "© 2026 0xctnc · no trackers, no cookies · built for GitHub Pages"
+</div></footer>
+</body>
+</html>

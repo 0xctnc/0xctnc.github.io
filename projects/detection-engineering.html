@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Detection Engineering Library · 0xctnc</title>
+<meta name="description" content="0xctnc: public Sigma detection library for AWS CloudTrail and Microsoft Entra ID, with pySigma KQL and SPL conversions, synthetic CI fixtures, and generated ATT&amp;CK coverage.">
+<link rel="canonical" href="https://0xctnc.github.io/projects/detection-engineering.html">
+<meta property="og:title" content="Detection Engineering Library · 0xctnc">
+<meta property="og:description" content="0xctnc: public Sigma detection library for AWS CloudTrail and Microsoft Entra ID, with pySigma KQL and SPL conversions, synthetic CI fixtures, and generated ATT&amp;CK coverage.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://0xctnc.github.io/projects/detection-engineering.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Detection Engineering Library · 0xctnc">
+<meta name="twitter:description" content="0xctnc: public Sigma detection library for AWS CloudTrail and Microsoft Entra ID, with pySigma KQL and SPL conversions, synthetic CI fixtures, and generated ATT&amp;CK coverage.">
+<meta name="theme-color" content="#0a0d0b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body class="writeup">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Primary"><div class="wrap">
+  <a class="brand" href="/"><span>~/</span>0xctnc</a>
+  <ul>
+    <li><a href="/#about">about</a></li>
+    <li><a href="/#experience">experience</a></li>
+    <li><a href="/#certs">certs</a></li>
+    <li><a href="/#platforms">platforms</a></li>
+    <li><a href="/#coverage">coverage</a></li>
+    <li><a href="/#projects">projects</a></li>
+  </ul>
+</div></nav>
+
+<main id="main" class="subpage"><div class="wrap">
+  <p class="breadcrumb"><a href="/">home</a><span>/</span><a href="/#projects">projects</a><span>/</span>detection engineering</p>
+
+  <header class="article-head">
+    <h1>Detection Engineering Library</h1>
+    <p class="subtitle">Five authored Sigma rules for AWS CloudTrail and Microsoft Entra ID, converted to KQL and SPL, tested with synthetic fixtures, and mapped to ATT&amp;CK in CI.</p>
+    <div class="meta-pills">
+      <span class="meta-pill">detection engineering</span>
+      <span class="meta-pill">Sigma</span>
+      <span class="meta-pill">AWS CloudTrail</span>
+      <span class="meta-pill">Microsoft Entra ID</span>
+      <span class="meta-pill">ATT&amp;CK</span>
+    </div>
+    <div class="links">
+      <a class="btn primary" href="https://github.com/0xctnc/detection-engineering" rel="noopener noreferrer">&gt; GitHub</a>
+      <a class="btn" href="/#projects">back to projects</a>
+      <a class="btn" href="/#coverage">coverage</a>
+    </div>
+  </header>
+
+  <article>
+    <h2>Overview</h2>
+    <p>The public library at <a href="https://github.com/0xctnc/detection-engineering" rel="noopener noreferrer">https://github.com/0xctnc/detection-engineering</a> holds five authored Sigma rules for cloud identity and AWS control-plane activity. Two rules read AWS CloudTrail. Three rules read Microsoft Entra ID audit or sign-in logs. Each rule is written from public ATT&amp;CK technique pages and vendor telemetry documentation.</p>
+    <p>CI converts every rule with pySigma to Microsoft Sentinel KQL and Splunk SPL, evaluates synthetic true-positive and near-miss fixtures, and regenerates ATT&amp;CK coverage from the rule tags. As of 2026-12-21 that generated map is 5 rules, 5 techniques, and 4 tactics.</p>
+
+    <div class="callout">
+      <strong>scope</strong>
+      <p>Fixtures use RFC 5737 documentation addresses and placeholder identities only. The published rules are a starting point. Production use still needs tenant-specific false-positive tuning.</p>
+    </div>
+
+    <h2>Architecture</h2>
+    <div class="arch" role="img" aria-label="Flow from Sigma rules to conversions, fixture tests, and ATT&amp;CK coverage">
+      <div class="arch-row">
+        <div class="arch-box">Sigma rules</div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-box">KQL and SPL</div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-box">CI coverage</div>
+      </div>
+    </div>
+    <p>Rule YAML lives under <code>rules/</code>. <code>scripts/convert_rules.py</code> writes KQL under <code>conversions/kql/</code> and SPL under <code>conversions/spl/</code>. <code>scripts/generate_coverage.py</code> writes <code>coverage/attack-coverage.json</code> and keeps the README coverage table in sync. CI fails if those derived files drift from the rules.</p>
+
+    <h2>Authored rules</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Rule</th><th scope="col">Log source</th><th scope="col">ATT&amp;CK</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>AWS CloudTrail Logging Tampering</td>
+            <td>AWS CloudTrail</td>
+            <td><a href="https://attack.mitre.org/techniques/T1562/008/" rel="noopener noreferrer">T1562.008</a></td>
+          </tr>
+          <tr>
+            <td>AWS IAM Access Key Created for Another User or Unexpected Principal</td>
+            <td>AWS CloudTrail</td>
+            <td><a href="https://attack.mitre.org/techniques/T1098/001/" rel="noopener noreferrer">T1098.001</a></td>
+          </tr>
+          <tr>
+            <td>Entra ID Application or Service Principal Credential Added</td>
+            <td>Microsoft Entra ID audit logs</td>
+            <td><a href="https://attack.mitre.org/techniques/T1098/001/" rel="noopener noreferrer">T1098.001</a></td>
+          </tr>
+          <tr>
+            <td>Entra ID High-Privilege OAuth Application Consent</td>
+            <td>Microsoft Entra ID audit logs</td>
+            <td><a href="https://attack.mitre.org/techniques/T1528/" rel="noopener noreferrer">T1528</a></td>
+          </tr>
+          <tr>
+            <td>Entra ID Password Spray via Legacy Auth or Invalid Credentials</td>
+            <td>Microsoft Entra ID sign-in logs</td>
+            <td><a href="https://attack.mitre.org/techniques/T1078/004/" rel="noopener noreferrer">T1078.004</a>, <a href="https://attack.mitre.org/techniques/T1110/003/" rel="noopener noreferrer">T1110.003</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The CloudTrail tampering rule looks for successful <code>StopLogging</code> or <code>DeleteTrail</code> calls, and for <code>UpdateTrail</code> changes that disable multi-Region coverage, global service events, or log file validation. Failed API calls are filtered out. Converted KQL and SPL for every rule are committed in the repository.</p>
+
+    <h2>False-Positive Tuning Approach</h2>
+    <p>The public rules stay high-signal on purpose. In an enterprise tenant, tune with allow-lists that name the expected principal, application, and change path. Do not drop the detection condition itself.</p>
+    <ul class="checklist">
+      <li>Exclude known IaC and CI/CD automation principals that create access keys or rotate application credentials on a documented schedule, and keep alerting when any other principal performs the same action.</li>
+      <li>Route break-glass accounts through a separate monitored process. A Root or emergency-admin key create should still page, even if the identity is approved.</li>
+      <li>Allow approved app registrations and sanctioned line-of-business consent grants by application identifier, not by a broad “administrator consent” exception.</li>
+      <li>Treat planned CloudTrail redesign as a change window with a ticket, rather than suppressing <code>StopLogging</code>, <code>DeleteTrail</code>, or validation-disable events for every account.</li>
+      <li>For password spray, investigate bursts by source and distinct accounts. A single mistyped password or one leftover legacy mail client is a near miss, not a reason to disable the rule.</li>
+    </ul>
+    <div class="callout warn">
+      <strong>tuning limit</strong>
+      <p>An allow-list that hides every automation identity, every administrator, or every successful consent grant blinds the rule. Keep the original selection, then subtract only the reviewed exceptions.</p>
+    </div>
+
+    <h2>CI fixtures and coverage</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Check</th><th scope="col">What CI proves</th></tr></thead>
+        <tbody>
+          <tr><td>True-positive fixtures</td><td>Each rule matches a synthetic event that should fire.</td></tr>
+          <tr><td>Near-miss fixtures</td><td>Each rule stays quiet on a nearby benign event.</td></tr>
+          <tr><td>pySigma conversion</td><td>Committed KQL and SPL still match a fresh conversion of the Sigma YAML.</td></tr>
+          <tr><td>ATT&amp;CK coverage</td><td>Generated coverage still matches the rule tags: 5 rules, 5 techniques, 4 tactics.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The homepage coverage section uses that same authored, CI-verified map. It does not mix in unrelated public Sigma rules.</p>
+
+    <h2>Source</h2>
+    <p>Rules, fixtures, conversions, and coverage generation are in <a href="https://github.com/0xctnc/detection-engineering" rel="noopener noreferrer">https://github.com/0xctnc/detection-engineering</a>.</p>
+    <p><a class="btn" href="/#projects">&gt; back to projects</a></p>
+  </article>
+</div></main>
+
+<footer><div class="wrap">
+  <span class="prompt">$</span> echo "© 2026 0xctnc · no trackers, no cookies · built for GitHub Pages"
+</div></footer>
+</body>
+</html>

@@ -103,20 +103,31 @@ class ScanDetectionTests(unittest.TestCase):
         self.assertNotIn("undefanged IP address", found)
         self.assertNotIn("private IP address", found)
 
-    def test_github_commit_url_hash_is_not_reported(self) -> None:
+    def test_github_commit_blob_and_tree_urls_pass(self) -> None:
         sha = "a" * 40
-        found = messages(f"See https://github.com/0xctnc/example/commit/{sha}")
-        self.assertNotIn("undefanged hash", found)
-        self.assertFalse(any(item.startswith("unexpected host") for item in found))
-
-    def test_hash_in_allowlisted_url_query_or_fragment_is_reported(self) -> None:
-        digest = "b" * 64
-        query = messages(
-            f"See https://github.com/0xctnc/example/releases/download/ioc?sha256={digest}"
+        urls = (
+            f"https://github.com/0xctnc/example/commit/{sha}",
+            f"https://github.com/0xctnc/example/blob/{sha}/rule.yml",
+            f"https://github.com/0xctnc/example/tree/{sha}",
+            f"https://github.com/0xctnc/example/raw/{sha}/rule.yml",
         )
-        fragment = messages(f"See https://attack.mitre.org/techniques/T1059/#{digest}")
-        self.assertIn("undefanged hash", query)
-        self.assertIn("undefanged hash", fragment)
+        for url in urls:
+            found = messages(f"See {url}")
+            self.assertNotIn("undefanged hash", found, url)
+            self.assertFalse(any(item.startswith("unexpected host") for item in found), url)
+
+    def test_hash_in_non_commit_allowlisted_url_is_reported(self) -> None:
+        sha1 = "b" * 40
+        sha256 = "c" * 64
+        cases = (
+            f"https://github.com/0xctnc/example/releases/download/{sha256}/ioc.txt",
+            f"https://github.com/0xctnc/example/releases/download/ioc?sha1={sha1}",
+            f"https://attack.mitre.org/techniques/T1059/#{sha256}",
+            f"https://csrc.nist.gov/pubs/{sha1}",
+        )
+        for url in cases:
+            found = messages(f"See {url}")
+            self.assertIn("undefanged hash", found, url)
 
     def test_forbidden_vendor_terms_are_reported(self) -> None:
         found = messages("Do not publish XQL, Cortex, or XSIAM.")

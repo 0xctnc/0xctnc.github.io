@@ -101,7 +101,7 @@ BARE_HOST_RE = re.compile(
 HASH_RE = re.compile(r"\b(?:[A-Fa-f0-9]{32}|[A-Fa-f0-9]{40}|[A-Fa-f0-9]{64})\b")
 GITHUB_OBJECT_SHA_RE = re.compile(
     r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/"
-    r"(?:commit|commits|blob|tree|blame|raw)/$",
+    r"(?:commit|blob|tree|raw)/$",
     re.IGNORECASE,
 )
 CGNAT = ipaddress.ip_network("100.64.0.0/10")

@@ -20,6 +20,11 @@ ALLOWED_HOSTS = {
     "app.hackviser.com",  # Hackviser public profile
     "0xctnc.github.io",  # this site's public GitHub Pages hostname
     "www.w3.org",  # SVG namespace URI on the favicon
+    "csrc.nist.gov",  # NIST CSRC publications and control catalogs
+    "owasp.org",  # OWASP project pages, including the LLM Top 10
+    "atlas.mitre.org",  # MITRE ATLAS technique pages
+    "cloudsecurityalliance.org",  # Cloud Security Alliance guidance
+    "sigmahq.io",  # SigmaHQ rule documentation
 }
 
 FILE_SUFFIXES = {
@@ -49,6 +54,8 @@ FILE_SUFFIXES = {
     "yml",
 }
 
+PUBLISHED_SUFFIXES = {".css", ".html", ".svg", ".txt"}
+
 PRIVATE_SUFFIXES = (
     ".corp",
     ".home",
@@ -72,6 +79,13 @@ SECRET_PATTERNS = (
     )),
 )
 
+# Vendor or query-language names that must stay off the public site.
+FORBIDDEN_TERMS = (
+    ("forbidden term XQL", re.compile(r"\bXQL\b", re.IGNORECASE)),
+    ("forbidden term Cortex", re.compile(r"\bCortex\b", re.IGNORECASE)),
+    ("forbidden term XSIAM", re.compile(r"\bXSIAM\b", re.IGNORECASE)),
+)
+
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 URL_RE = re.compile(r"https?://[^\s\"'<>)]+", re.IGNORECASE)
 IPV4_RE = re.compile(
@@ -84,21 +98,30 @@ BARE_HOST_RE = re.compile(
     r"(?<![A-Za-z0-9@/_.-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}(?![A-Za-z0-9-])",
     re.IGNORECASE,
 )
+HASH_RE = re.compile(r"\b(?:[A-Fa-f0-9]{32}|[A-Fa-f0-9]{40}|[A-Fa-f0-9]{64})\b")
+GITHUB_OBJECT_SHA_RE = re.compile(
+    r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/"
+    r"(?:commit|blob|tree|raw)/$",
+    re.IGNORECASE,
+)
 CGNAT = ipaddress.ip_network("100.64.0.0/10")
 
 
-def published_files() -> list[Path]:
-    files = [ROOT / "index.html", ROOT / "404.html", ROOT / "favicon.svg"]
-    assets = ROOT / "assets"
-    if assets.is_dir():
-        for path in sorted(assets.rglob("*")):
-            if path.is_file() and path.suffix.lower() in {
-                ".css",
-                ".html",
-                ".svg",
-                ".txt",
-            }:
-                files.append(path)
+def _collect_tree(directory: Path) -> list[Path]:
+    files: list[Path] = []
+    if not directory.is_dir():
+        return files
+    for path in sorted(directory.rglob("*")):
+        if path.is_file() and path.suffix.lower() in PUBLISHED_SUFFIXES:
+            files.append(path)
+    return files
+
+
+def published_files(root: Path | None = None) -> list[Path]:
+    base = ROOT if root is None else root
+    files = [base / "index.html", base / "404.html", base / "favicon.svg"]
+    files.extend(_collect_tree(base / "assets"))
+    files.extend(_collect_tree(base / "projects"))
     return [path for path in files if path.is_file()]
 
 
@@ -122,6 +145,14 @@ def is_private_ip(token: str) -> bool:
     )
 
 
+def is_public_ip(token: str) -> bool:
+    try:
+        ipaddress.ip_address(token)
+    except ValueError:
+        return False
+    return not is_private_ip(token)
+
+
 def is_private_host(host: str) -> bool:
     name = host.lower().rstrip(".")
     if name in {"localhost", "localhost.localdomain"}:
@@ -131,6 +162,12 @@ def is_private_host(host: str) -> bool:
 
 def normalize_host(host: str) -> str:
     return host.lower().rstrip(".")
+
+
+def is_github_object_sha(text: str, start: int, token: str) -> bool:
+    if len(token) != 40:
+        return False
+    return GITHUB_OBJECT_SHA_RE.search(text[:start]) is not None
 
 
 def hosts_in_text(text: str) -> list[tuple[int, str]]:
@@ -153,6 +190,9 @@ def scan(text: str) -> list[tuple[int, str]]:
     for label, pattern in SECRET_PATTERNS:
         for match in pattern.finditer(text):
             findings.append((line_number(text, match.start()), label))
+    for label, pattern in FORBIDDEN_TERMS:
+        for match in pattern.finditer(text):
+            findings.append((line_number(text, match.start()), label))
     for match in EMAIL_RE.finditer(text):
         findings.append((line_number(text, match.start()), "email address"))
     for pattern in (IPV4_RE, IPV6_RE):
@@ -160,6 +200,12 @@ def scan(text: str) -> list[tuple[int, str]]:
             token = match.group(0)
             if is_private_ip(token):
                 findings.append((line_number(text, match.start()), "private IP address"))
+            elif is_public_ip(token):
+                findings.append((line_number(text, match.start()), "undefanged IP address"))
+    for match in HASH_RE.finditer(text):
+        if is_github_object_sha(text, match.start(), match.group(0)):
+            continue
+        findings.append((line_number(text, match.start()), "undefanged hash"))
     seen: set[tuple[int, str]] = set()
     for index, host in hosts_in_text(text):
         line = line_number(text, index)
@@ -175,13 +221,19 @@ def scan(text: str) -> list[tuple[int, str]]:
     return findings
 
 
-def main() -> int:
+def check_root(root: Path | None = None) -> list[str]:
+    base = ROOT if root is None else root
     problems: list[str] = []
-    for path in published_files():
+    for path in published_files(base):
         text = path.read_text(encoding="utf-8")
-        relative = path.relative_to(ROOT)
+        relative = path.relative_to(base)
         for line, message in scan(text):
             problems.append(f"{relative}:{line}: {message}")
+    return problems
+
+
+def main() -> int:
+    problems = check_root(ROOT)
     if problems:
         print("public-content: found problems")
         for problem in problems:

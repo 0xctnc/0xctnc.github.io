@@ -3,3 +3,5 @@ exclude:
   - .yamllint.yml
   - README.md
   - SECURITY.md
+  - templates/
+  - tests/

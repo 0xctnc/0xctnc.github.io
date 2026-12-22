@@ -40,6 +40,10 @@ Desktop.ini
 .settings/
 *.code-workspace
 
+# Python bytecode from local unit tests
+__pycache__/
+*.py[cod]
+
 # Static-site build output
 _site/
 .jekyll-cache/

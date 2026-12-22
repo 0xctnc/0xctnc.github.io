@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Cloud Token Theft Hunt · 0xctnc</title>
+<meta name="description" content="Incident response and threat-hunting write-up for cloud session and OAuth token theft: hypothesis, telemetry pivots, a synthetic timeline, containment trade-offs, and detection follow-through.">
+<link rel="canonical" href="https://0xctnc.github.io/projects/writeup-token-theft-hunt.html">
+<meta property="og:title" content="Cloud Token Theft Hunt · 0xctnc">
+<meta property="og:description" content="Incident response and threat-hunting write-up for cloud session and OAuth token theft: hypothesis, telemetry pivots, a synthetic timeline, containment trade-offs, and detection follow-through.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://0xctnc.github.io/projects/writeup-token-theft-hunt.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Cloud Token Theft Hunt · 0xctnc">
+<meta name="twitter:description" content="Incident response and threat-hunting write-up for cloud session and OAuth token theft: hypothesis, telemetry pivots, a synthetic timeline, containment trade-offs, and detection follow-through.">
+<meta name="theme-color" content="#0a0d0b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Primary"><div class="wrap">
+  <a class="brand" href="/"><span>~/</span>0xctnc</a>
+  <ul>
+    <li><a href="/#about">about</a></li>
+    <li><a href="/#experience">experience</a></li>
+    <li><a href="/#certs">certs</a></li>
+    <li><a href="/#platforms">platforms</a></li>
+    <li><a href="/#coverage">coverage</a></li>
+    <li><a href="/#projects">projects</a></li>
+  </ul>
+</div></nav>
+
+<main id="main">
+<article>
+<header class="hero" id="top"><div class="wrap">
+  <div class="term" role="presentation">
+    <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><b>0xctnc@sec: ~/projects</b></div>
+    <div class="term-body">
+      <div class="prompt">$ cat writeup-token-theft-hunt.txt</div>
+      <h1>Cloud Token Theft Hunt</h1>
+      <p class="title">Session and OAuth token investigation</p>
+      <p class="focus">IdP sign-in · directory audit · resource logs · containment trade-offs</p>
+      <p class="tagline">A defensive hunt for stolen cloud sessions and application tokens. The page states a hypothesis, pivots across identity-provider sign-in, directory audit, and resource logs, walks a clearly labeled synthetic timeline, and records containment choices that trade speed against evidence.</p>
+      <p>
+        <span class="pill">Incident Response</span>
+        <span class="pill">Threat Hunting</span>
+        <span class="pill">OAuth</span>
+        <span class="pill">Cloud Identity</span>
+        <span class="pill">Synthetic Timeline</span>
+      </p>
+      <div class="links">
+        <a class="btn primary" href="/#projects">&gt; back to projects</a>
+        <a class="btn" href="#timeline">synthetic timeline</a>
+        <a class="btn" href="#containment">containment</a>
+        <a class="btn" href="#detections">detection follow-through</a>
+      </div>
+    </div>
+  </div>
+</div></header>
+
+<section id="summary"><div class="wrap">
+  <h2>$ cat executive-summary.txt</h2>
+  <p class="lead">A stolen refresh token or application access token lets an actor call cloud APIs without a fresh interactive sign-in. Password reset alone does not end that access. The hunt has to prove whether a token is being replayed, which identity and application it represents, what the token already touched, and which containment step will stop use without destroying the record of that use.</p>
+  <p>This write-up follows <a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" rel="noopener noreferrer">NIST SP 800-61 Rev. 3</a> handling: detect and analyze first, preserve evidence, then contain. Technique mapping uses public ATT&amp;CK pages for <a href="https://attack.mitre.org/techniques/T1528/" rel="noopener noreferrer">T1528 Steal Application Access Token</a>, <a href="https://attack.mitre.org/techniques/T1550/001/" rel="noopener noreferrer">T1550.001 Application Access Token</a>, <a href="https://attack.mitre.org/techniques/T1539/" rel="noopener noreferrer">T1539 Steal Web Session Cookie</a>, and <a href="https://attack.mitre.org/techniques/T1078/004/" rel="noopener noreferrer">T1078.004 Valid Accounts: Cloud Accounts</a>.</p>
+  <p class="muted">The investigation timeline below is synthetic. It is labeled as such. Addresses come only from RFC 5737 documentation ranges TEST-NET-1, TEST-NET-2, and TEST-NET-3, written in defanged form. The only documentation domain used is example[.]com. No real tenant, mailbox, or employer is described.</p>
+  <nav aria-label="On this page">
+    <ul>
+      <li><a href="#hypothesis">Hypothesis</a></li>
+      <li><a href="#pivots">Telemetry pivots</a></li>
+      <li><a href="#timeline">Synthetic investigation timeline</a></li>
+      <li><a href="#containment">Containment decision trade-offs</a></li>
+      <li><a href="#detections">Feeding findings back into detections</a></li>
+      <li><a href="#references">References</a></li>
+    </ul>
+  </nav>
+</div></section>
+
+<section id="hypothesis"><div class="wrap">
+  <h2>$ cat hypothesis.txt</h2>
+  <p class="lead">Start with a falsifiable statement. A vague "suspicious login" hunt wanders. A token-theft hunt asks whether API use can be explained by a live interactive session the user still controls.</p>
+  <div class="card">
+    <h3>Working hypothesis</h3>
+    <p>An actor holds a stolen user refresh token or an illicit application grant for identity <span class="mono">alice-user</span> in tenant documentation domain example[.]com. The actor is calling mail and directory APIs from a network the user does not use, without a matching interactive MFA success. Persistence may already exist as a new application credential or a second cloud access key.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>If the hypothesis is true</h3>
+      <ul>
+        <li>Non-interactive sign-in or token issuance appears from TEST-NET-2 or TEST-NET-3 after a quieter interactive session from TEST-NET-1.</li>
+        <li>Directory audit shows consent, a permission grant, or an application credential add near the start of the window.</li>
+        <li>Resource logs show mailbox, file, or directory reads that the user denies, using the same application identifier.</li>
+        <li>Revoking refresh tokens stops the unfamiliar API use. A password reset alone does not.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>If the hypothesis is false</h3>
+      <ul>
+        <li>The unfamiliar address is a documented VPN, CASB, or mobile-carrier egress used by the same device.</li>
+        <li>The application is a sanctioned line-of-business client with admin consent and a change record.</li>
+        <li>Resource access matches the user's own later interactive session and device identifier.</li>
+        <li>No durable grant, credential, or forwarding rule exists beyond the user's normal baseline.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>What would change severity</h3>
+      <ul>
+        <li>Privilege of the identity: help-desk, application admin, or global admin.</li>
+        <li>Scopes or roles already granted: mail read and send, files, directory write.</li>
+        <li>Evidence of persistence after the first token use.</li>
+        <li>Evidence of mailbox forwarding, inbox rules, or data download volume.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="pivots"><div class="wrap">
+  <h2>$ cat telemetry-pivots.txt</h2>
+  <p class="lead">Pivot in one direction until the token story is consistent. Sign-in logs show how the token was issued or reused. Directory audit shows grants and persistence. Resource logs show what the token did. A finding in only one plane is incomplete.</p>
+
+  <div class="card">
+    <h3>Pivot order</h3>
+    <ol class="tl">
+      <li>
+        <div class="meta"><h3>Identity-provider sign-in</h3></div>
+        <div class="org">Interactive and non-interactive issuance</div>
+        <p class="desc">Collect interactive and non-interactive sign-ins for the user and for the suspected application. Record time, address, client application, device, authentication requirement, conditional-access result, and whether the event is interactive. Token replay often appears as non-interactive success with no fresh MFA, from an address that never completed an interactive challenge. Legacy client failures can be an earlier access path; the public library includes a spray and legacy-auth rule for that telemetry.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Directory audit</h3></div>
+        <div class="org">Consent, grants, credentials, roles</div>
+        <p class="desc">Pull consent, delegated permission grants, app-role assignments, application credential adds, owner changes, and privileged role activations for the same window. A high-privilege consent without a ticket is a lead even before resource theft is proven. A credential add after consent is persistence. The public rules for high-privilege OAuth consent and application credential addition are the durable detections for those two events.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Resource and workload logs</h3></div>
+        <div class="org">What the token touched</div>
+        <p class="desc">Join the application identifier and user to mail, file, directory, and cloud control-plane logs. Look for mailbox search, message read, file download, inbox-rule create, and IAM or directory writes. Resource logs answer impact. They also show whether the actor moved from token use to new credentials.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Peer expansion</h3></div>
+        <div class="org">Same device, same application, same address</div>
+        <p class="desc">Search other users who consented to the same application, other sessions from the same documentation address, and other identities that share the same device or help-desk reset path. Token theft is often one mailbox in a wider consent or phishing wave.</p>
+      </li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>Fields worth exporting before containment</h3>
+    <table>
+      <tbody>
+        <tr><th scope="row">Sign-in</th><td>Time, user, application identifier and name, interactive flag, client, address, device identifier, authentication detail, conditional-access status, result, correlation identifier.</td></tr>
+        <tr><th scope="row">Directory audit</th><td>Time, operation, result, initiator, target application or user, modified properties, correlation identifier.</td></tr>
+        <tr><th scope="row">Resource</th><td>Time, actor, application, operation, object identifier, client address, result, bytes or item counts where the log provides them.</td></tr>
+        <tr><th scope="row">Token metadata</th><td>Session identifiers, refresh-token issuance time, and application credential identifiers if the platform exposes them. Do not copy raw token values into tickets or chat.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Export these records to a store the suspected identity cannot rewrite. Retention on sign-in and audit logs is often shorter than mailbox logs. If the first alert is late, the sign-in evidence may already be near expiry.</p>
+</div></section>
+
+<section id="timeline"><div class="wrap">
+  <h2>$ cat synthetic-timeline.txt</h2>
+  <div class="card">
+    <h3>SYNTHETIC INVESTIGATION TIMELINE</h3>
+    <p class="muted">This timeline is fictional training material. It is not a record of a real incident. Identities are placeholders. Addresses are RFC 5737 documentation addresses, defanged: TEST-NET-1 192.0.2[.]0 through 192.0.2[.]255, TEST-NET-2 198.51.100[.]0 through 198.51.100[.]255, TEST-NET-3 203.0.113[.]0 through 203.0.113[.]255. The tenant domain is example[.]com.</p>
+  </div>
+
+  <ol class="tl">
+    <li>
+      <div class="meta"><h3>T0 · 2026-03-16 08:12 UTC · baseline interactive sign-in</h3></div>
+      <div class="org">IdP sign-in · TEST-NET-1</div>
+      <p class="desc">Placeholder identity <span class="mono">alice-user</span> in documentation domain example[.]com completes an interactive sign-in from 192.0.2[.]40 with MFA satisfied and a known device. Conditional access succeeds. This is the user's normal documentation address for the exercise. No directory changes follow.</p>
+    </li>
+    <li>
+      <div class="meta"><h3>T1 · 2026-03-16 09:11 UTC · high-privilege consent</h3></div>
+      <div class="org">Directory audit · TEST-NET-3</div>
+      <p class="desc">Directory audit records successful consent to application <span class="mono">alice-svc</span> with mail read-write and directory read-write-all. Initiator address is 203.0.113[.]18. The user later denies consenting. No change ticket exists. This is the first durable finding. It matches the public high-privilege consent detection.</p>
+    </li>
+    <li>
+      <div class="meta"><h3>T2 · 2026-03-16 09:14 UTC · non-interactive token use</h3></div>
+      <div class="org">IdP sign-in · TEST-NET-2</div>
+      <p class="desc">Non-interactive sign-in for the same user and application succeeds from 198.51.100[.]24. No MFA challenge is recorded. The device identifier is empty. Interactive sign-in from 192.0.2[.]40 is still listed as active. The split between interactive home address and non-interactive foreign address is the token-replay lead.</p>
+    </li>
+    <li>
+      <div class="meta"><h3>T3 · 2026-03-16 09:18 to 09:41 UTC · resource access</h3></div>
+      <div class="org">Mail and directory resource logs · TEST-NET-2</div>
+      <p class="desc">Resource logs show mailbox item reads and a directory user listing by application <span class="mono">alice-svc</span> on behalf of <span class="mono">alice-user</span>, sourced from 198.51.100[.]24. Volume is small and sequential, consistent with mailbox triage rather than a full export. No send operation is present yet.</p>
+    </li>
+    <li>
+      <div class="meta"><h3>T4 · 2026-03-16 09:47 UTC · persistence</h3></div>
+      <div class="org">Directory audit · TEST-NET-2</div>
+      <p class="desc">Successful <span class="mono">Add service principal credentials</span> on <span class="mono">alice-svc</span>, initiated from 198.51.100[.]24. The application can now authenticate as itself after the user session is revoked. This matches the public application-credential detection and raises the case from token replay to persistence.</p>
+    </li>
+    <li>
+      <div class="meta"><h3>T5 · 2026-03-16 10:05 UTC · user report and hunt expansion</h3></div>
+      <div class="org">Help desk plus SOC pivot</div>
+      <p class="desc">The user reports an unexpected consent prompt from earlier in the morning. Hunt expansion finds no second user consent to <span class="mono">alice-svc</span>, and no CloudTrail CreateAccessKey in the linked cloud account during the same window. Evidence export starts before revocation.</p>
+    </li>
+    <li>
+      <div class="meta"><h3>T6 · 2026-03-16 10:22 UTC · containment decision</h3></div>
+      <div class="org">IR bridge</div>
+      <p class="desc">Refresh tokens for <span class="mono">alice-user</span> are revoked after export. The illicit grant is removed. The new service-principal credential is deleted. The application is disabled pending owner review. Conditional access is tightened for the user to require a compliant device. Mailbox rules are reviewed. The decision log records why application disable waited until credential and grant evidence was copied.</p>
+    </li>
+  </ol>
+  <p class="muted">A real case would also confirm clock sync across IdP, directory, and resource logs, and would record every containment action with actor and time. This synthetic clock is UTC for readability.</p>
+</div></section>
+
+<section id="containment"><div class="wrap">
+  <h2>$ cat containment-tradeoffs.txt</h2>
+  <p class="lead">Containment that is fast enough to stop mail theft can still be wrong if it wipes the only copy of session state, or if it leaves the application credential alive. Choose the smallest action that stops the proven path, after export.</p>
+
+  <div class="card">
+    <table>
+      <tbody>
+        <tr><th scope="row">Revoke user refresh tokens</th><td>Stops replay of the stolen user session and forces reauthentication. Breaks the user's mail clients and mobile sessions until they sign in again. Does not remove an application credential or a still-valid app-only token. Do this after sign-in export when the case is confirmed or highly likely.</td></tr>
+        <tr><th scope="row">Revoke application sessions and grants</th><td>Removes the illicit consent path. Needed when the actor is using a delegated grant rather than only a stolen cookie. Users of a sanctioned application lose that integration until consent is restored. Confirm the application identifier before revoking a tenant-wide grant.</td></tr>
+        <tr><th scope="row">Delete added application credentials</th><td>Removes persistence that survives user-token revoke. Required once T4-style credential addition is confirmed. Capture credential identifiers and creation audit first. Rotate remaining legitimate credentials with the application owner.</td></tr>
+        <tr><th scope="row">Disable the user</th><td>Strong stop for interactive and many delegated paths. High business impact. Does not by itself disable app-only authentication. Use when privilege is high or token revoke cannot be confirmed.</td></tr>
+        <tr><th scope="row">Disable the service principal</th><td>Stops app-only and delegated use of that application. Correct when the application itself is attacker-controlled. Harmful if the application is a production integration that was only granted too much privilege. Prefer grant removal plus credential delete when the app is legitimate and the consent was not.</td></tr>
+        <tr><th scope="row">Conditional access tightening</th><td>Require compliant device, phishing-resistant MFA, or block legacy clients. Useful to prevent the next theft. Weak against a token that is already issued, until the next evaluation or revoke. Do not treat a new policy as containment of the current session.</td></tr>
+        <tr><th scope="row">Password reset</th><td>Necessary if the password is burned. Insufficient for token theft. Attackers who already hold a refresh token continue until tokens are revoked. Reset after export if password compromise is in scope.</td></tr>
+        <tr><th scope="row">Evidence preservation</th><td>Export sign-in, audit, and resource logs, plus mailbox-rule and consent snapshots, before mass disable where the platform overwrite risk is real. Some revoke actions are themselves logged and useful. Do not delay revoke for hours of extra hunting if mail send or privilege grant is ongoing.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Prefer first</h3>
+      <ul>
+        <li>Export the three telemetry planes.</li>
+        <li>Revoke user refresh tokens for confirmed stolen sessions.</li>
+        <li>Remove illicit grants and added credentials.</li>
+        <li>Block further consent to the attacker application identifier.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Escalate when</h3>
+      <ul>
+        <li>The identity is privileged.</li>
+        <li>App-only credentials were added.</li>
+        <li>Mail send, forwarding, or directory writes are confirmed.</li>
+        <li>Peer users show the same application or address.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Do not confuse with containment</h3>
+      <ul>
+        <li>A new conditional-access policy alone.</li>
+        <li>A password reset alone.</li>
+        <li>Closing the alert because the user completed MFA once.</li>
+        <li>Disabling logging or mailbox audit to "reduce noise".</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="detections"><div class="wrap">
+  <h2>$ cat detection-followthrough.txt</h2>
+  <p class="lead">A hunt that ends as a ticket note will be repeated by the next analyst from scratch. Convert the confirmed path into detections, hunts, and logging fixes. The public library already covers two of the durable events on this path.</p>
+
+  <div class="card">
+    <h3>Map timeline events to durable detections</h3>
+    <table>
+      <tbody>
+        <tr><th scope="row">T1 consent</th><td>Keep or deploy the high-privilege OAuth consent rule. Enrich with application owner, publisher, and whether admin consent was required. Page on directory read-write-all, mail read-write, and similar scopes unless a named application is allowlisted.</td></tr>
+        <tr><th scope="row">T2 token replay</th><td>Hunt non-interactive success with no device, from an address unseen for that user, shortly after consent or after an interactive session from a different documentation range. This is often a scheduled hunt before it is stable enough to page.</td></tr>
+        <tr><th scope="row">T3 resource use</th><td>Alert or hunt when a newly consented application reads mail or lists directory objects in the first day. Baseline sanctioned apps so the first-day rule does not drown in onboarding.</td></tr>
+        <tr><th scope="row">T4 credential add</th><td>Keep the application-credential-added rule. Raise severity when the target application already holds high-privilege grants or when the initiator is not an application owner.</td></tr>
+        <tr><th scope="row">Adjacent AWS path</th><td>If the same identity plane can reach cloud admin roles, watch named-target access-key creates and unexpected principal types. Token theft and key minting often share an operator.</td></tr>
+        <tr><th scope="row">Logging health</th><td>If sign-in or audit logs were missing or delayed during the hunt, file that as a detection gap with an owner. A token hunt without non-interactive sign-in logs is guesswork.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Backlog items that survive the case</h3>
+    <ul>
+      <li>Require admin consent for high-privilege scopes. User consent is the T1 entry in many tenants.</li>
+      <li>Alert on new application credentials outside the rotation window of known owners.</li>
+      <li>Retain non-interactive sign-in logs long enough for delayed user reports.</li>
+      <li>Add a hunt for mailbox forwarding and inbox rules after any confirmed token replay.</li>
+      <li>Write the synthetic timeline into the tabletop pack so containment order stays evidence, then revoke, then eradicate.</li>
+      <li>Re-test the consent and credential rules with fixtures after any field-mapping change in the log pipeline.</li>
+    </ul>
+    <p class="muted">Rule sources: <a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/cloud/entra_id/entra_high_priv_oauth_consent.yml" rel="noopener noreferrer">high-privilege consent</a>, <a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/cloud/entra_id/entra_oauth_app_credential_added.yml" rel="noopener noreferrer">application credential added</a>, <a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/cloud/entra_id/entra_password_spray_legacy_auth.yml" rel="noopener noreferrer">legacy-auth spray telemetry</a>, and <a href="https://github.com/0xctnc/detection-engineering/blob/main/rules/cloud/aws_cloudtrail/aws_iam_access_key_created.yml" rel="noopener noreferrer">IAM access-key creation</a>.</p>
+  </div>
+</div></section>
+
+<section id="references"><div class="wrap">
+  <h2>$ cat references.txt</h2>
+  <ul>
+    <li><a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" rel="noopener noreferrer">NIST SP 800-61 Rev. 3</a></li>
+    <li><a href="https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final" rel="noopener noreferrer">NIST CSF 2.0</a></li>
+    <li><a href="https://attack.mitre.org/techniques/T1528/" rel="noopener noreferrer">ATT&amp;CK T1528 Steal Application Access Token</a></li>
+    <li><a href="https://attack.mitre.org/techniques/T1550/001/" rel="noopener noreferrer">ATT&amp;CK T1550.001 Use Alternate Authentication Material: Application Access Token</a></li>
+    <li><a href="https://attack.mitre.org/techniques/T1539/" rel="noopener noreferrer">ATT&amp;CK T1539 Steal Web Session Cookie</a></li>
+    <li><a href="https://attack.mitre.org/techniques/T1078/004/" rel="noopener noreferrer">ATT&amp;CK T1078.004 Valid Accounts: Cloud Accounts</a></li>
+    <li><a href="https://attack.mitre.org/techniques/T1098/001/" rel="noopener noreferrer">ATT&amp;CK T1098.001 Additional Cloud Credentials</a></li>
+    <li><a href="https://github.com/0xctnc/detection-engineering" rel="noopener noreferrer">0xctnc detection-engineering library</a></li>
+    <li><a href="/projects/writeup-cloud-credential-detection.html">Companion write-up: cloud credential persistence detection</a></li>
+    <li><a href="/projects/ir-playbook.html">IR playbook and tabletop kit</a></li>
+  </ul>
+  <p class="muted">This hunt note is defensive and generic. The timeline is synthetic. Addresses and the documentation domain are defanged. No raw tokens, secrets, or personal data are included.</p>
+  <p><a class="btn" href="/#projects">&gt; back to projects</a></p>
+</div></section>
+</article>
+</main>
+
+<footer><div class="wrap">
+  <span class="prompt">$</span> echo "© 2026 0xctnc · no trackers, no cookies · built for GitHub Pages"
+</div></footer>
+</body>
+</html>

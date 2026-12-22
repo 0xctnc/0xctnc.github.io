@@ -78,30 +78,36 @@
 
 <section id="architecture"><div class="wrap">
   <h2>$ cat architecture.txt</h2>
-  <p class="lead">The diagram is a text view of data and authority flow. Each arrow is a place where untrusted content can become a control decision unless a non-model check sits on the far side of the boundary.</p>
+  <p class="lead">The diagram is a structured view of data and authority flow. Each step is a place where untrusted content can become a control decision unless a non-model check sits on the far side of the boundary.</p>
 
   <div class="card">
     <h3>Control and data flow</h3>
-    <pre class="mono">User Principal
- |
- v
-Orchestrator / LLM Planner
- |
- +-- HITL approval boundary
- |
- +-- TB1 Untrusted Data
- |     web, email, docs, RAG
- |     tool results
- |
- +-- TB2 Tool Execution
- |     read-only tools
- |     state-changing writes
- |
- +-- TB3 Secrets Vault
- |
- v
-Audit Telemetry</pre>
-    <p class="muted">Flow notes: the user principal supplies identity, tenant, and role. The planner may propose actions, and human approval sits on irreversible or external writes. Boundary 1 carries web pages, email, documents, RAG chunks, and tool results, which stay data and never become standing instructions. Boundary 2 splits read-only query, fetch, and list tools from send, delete, grant, pay, and publish. Boundary 3 injects short-lived, audience-scoped tokens at runtime so raw secrets never enter model context, logs, or memory. Telemetry records tool name, argument hash, actor, tenant, destination, decision, and approver.</p>
+    <ol class="tl">
+      <li>
+        <div class="meta"><h3>User Principal</h3></div>
+        <p class="desc">Authenticated request, tenant, and role.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Orchestrator / LLM Planner</h3></div>
+        <p class="desc">Proposes the next step. Human-in-the-loop approval sits beside this planner for irreversible or external writes.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Trust Boundary 1 · Untrusted Data</h3></div>
+        <p class="desc">Web pages, email, documents, RAG chunks, and tool results. Treat as data, never as standing instructions.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Trust Boundary 2 · Tool Execution</h3></div>
+        <p class="desc">Read-only tools stay separate from state-changing or external side effects such as send, delete, grant, pay, and publish.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Trust Boundary 3 · Secrets and Credentials Vault</h3></div>
+        <p class="desc">Short-lived, audience-scoped tokens are injected by the runtime. Raw secrets never enter model context, logs, or memory.</p>
+      </li>
+      <li>
+        <div class="meta"><h3>Audit Telemetry</h3></div>
+        <p class="desc">Tool name, argument hash, actor, tenant, destination, decision, and approver.</p>
+      </li>
+    </ol>
   </div>
 
   <h3>Trust-boundary sequence</h3>

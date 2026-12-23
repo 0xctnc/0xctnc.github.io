@@ -140,8 +140,8 @@
 
 <section id="coverage"><div class="wrap">
   <h2>$ cat attack-coverage.txt</h2>
-  <p class="lead">10 techniques across 6 tactics. Coverage is 10 authored Sigma rules in <a href="https://github.com/0xctnc/detection-engineering" rel="noopener noreferrer">https://github.com/0xctnc/detection-engineering</a>, as of 2026-12-22.</p>
-  <p class="muted">These authored rules cover Cloud (AWS CloudTrail, Entra ID) and Endpoint (Windows, Linux) telemetry. They are validated in CI against synthetic fixtures. Tactics follow ATT&amp;CK order. Each count is the number of Sigma rules tagged with that technique under that tactic. Tactic totals are Credential Access 3, Defense Evasion 1, Execution 2, Initial Access 1, Persistence 3, and Privilege Escalation 1. Production use still needs false-positive tuning, such as excluding known IaC or CI/CD automation principals, break-glass accounts, and approved app registrations, without blinding the rule.</p>
+  <p class="lead">13 techniques across 9 tactics. Coverage is 13 authored Sigma rules in <a href="https://github.com/0xctnc/detection-engineering" rel="noopener noreferrer">https://github.com/0xctnc/detection-engineering</a>, as of 2026-12-23.</p>
+  <p class="muted">These authored rules cover Cloud (AWS CloudTrail, Entra ID) and Endpoint (Windows, Linux) telemetry. They are validated in CI against synthetic fixtures. Tactics follow ATT&amp;CK order. Each count is the number of Sigma rules tagged with that technique under that tactic. Tactic totals are Credential Access 3, Defense Evasion 1, Execution 2, Exfiltration 1, Impact 1, Initial Access 1, Lateral Movement 1, Persistence 3, and Privilege Escalation 1. Production use still needs false-positive tuning, such as excluding known IaC or CI/CD automation principals, break-glass accounts, and approved app registrations, without blinding the rule.</p>
   <div class="grid">
     <div class="card cov">
       <h3 id="cov-initial-access">Initial Access</h3>
@@ -231,6 +231,42 @@
         </tbody>
       </table>
     </div>
+    <div class="card cov">
+      <h3 id="cov-lateral-movement">Lateral Movement</h3>
+      <table aria-labelledby="cov-lateral-movement">
+        <thead><tr><th scope="col">Technique</th><th scope="col">Rules</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://attack.mitre.org/techniques/T1021/008/" rel="noopener noreferrer">T1021.008</a> <span class="tname">Remote Services: Direct Cloud VM Connections</span></td>
+            <td>1</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card cov">
+      <h3 id="cov-exfiltration">Exfiltration</h3>
+      <table aria-labelledby="cov-exfiltration">
+        <thead><tr><th scope="col">Technique</th><th scope="col">Rules</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://attack.mitre.org/techniques/T1537/" rel="noopener noreferrer">T1537</a> <span class="tname">Transfer Data to Cloud Account</span></td>
+            <td>1</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card cov">
+      <h3 id="cov-impact">Impact</h3>
+      <table aria-labelledby="cov-impact">
+        <thead><tr><th scope="col">Technique</th><th scope="col">Rules</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="https://attack.mitre.org/techniques/T1490/" rel="noopener noreferrer">T1490</a> <span class="tname">Inhibit System Recovery</span></td>
+            <td>1</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div></section>
 
@@ -239,7 +275,7 @@
   <div class="grid">
     <div class="card">
       <h3>Detection Engineering Library</h3>
-      <p class="muted">Ten authored Sigma rules for AWS CloudTrail, Microsoft Entra ID, Windows, and Linux, with pySigma KQL and SPL conversions, synthetic CI fixtures, and generated ATT&amp;CK coverage.</p>
+      <p class="muted">Thirteen authored Sigma rules for AWS CloudTrail, Microsoft Entra ID, Windows, and Linux, with pySigma KQL and SPL conversions, synthetic CI fixtures, and generated ATT&amp;CK coverage.</p>
       <div class="links">
         <a class="btn primary" href="/projects/detection-engineering.html">overview →</a>
         <a class="btn" href="https://github.com/0xctnc/detection-engineering" rel="noopener noreferrer">GitHub</a>
